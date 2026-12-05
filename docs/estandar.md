@@ -13,6 +13,26 @@ Ambos usan la misma numeración `pNNN`, los mismos 6 pasos y la arquitectura med
 | **Estándar** | Por defecto ("nuevo proyecto") | Databricks + mi laptop (VS Code, Git, PowerShell) | El [stack fijo](#stack-fijo-todos-los-proyectos); la dificultad sube alterando pasos |
 | **⭐ Estrella** | Cuando digo "hoy hacemos proyecto estrella" | Proyecto real completo desde la laptop | El stack fijo + herramientas locales (ver [abajo](#proyecto-estrella)) |
 
+## Flujo de trabajo por tipo
+
+En los dos tipos los datos se procesan en Databricks; lo que cambia es desde dónde lo controlo.
+
+**Estándar (web de Databricks)**
+1. PowerShell: `git pull` y crear la rama del paso (único uso de terminal, para practicar Git).
+2. Databricks web, en la Git folder del repo: notebooks de ingesta, exploración y limpieza (bronze → silver).
+3. dbt: el proyecto vive en la carpeta `dbt/` del repo. Los archivos se editan en el editor web de Databricks y dbt se ejecuta con un job de Workflows que tiene una **tarea dbt** (silver → gold + tests). No hace falta instalar dbt en la laptop.
+4. Un job de Workflows orquesta todo.
+5. AI/BI Dashboard con las tablas gold.
+6. Commit, push, PR y merge.
+
+**⭐ Estrella (laptop y terminal)**
+- VS Code + PowerShell.
+- dbt Core instalado en local (`pip install dbt-databricks`); `dbt run` y `dbt test` contra Databricks.
+- Databricks CLI + Asset Bundles para desplegar.
+- Docker + Airflow para orquestar Databricks.
+- pytest + GitHub Actions.
+- Databricks sigue siendo el motor de cómputo.
+
 ## Cómo funciona
 
 1. Digo **"nuevo proyecto"** (estándar) o **"hoy hacemos proyecto estrella"**.
