@@ -1,0 +1,4 @@
+# Python packages for the laptop side (dbt), shared by every project.
+# Install inside the repo's .venv (repo root):
+#   pip install -r requirements.txt
+dbt-databricks==1.13.1

@@ -32,7 +32,7 @@ The job runs three tasks with no manual step: `01_ingestion` (download + bronze)
 
 ## Stack
 
-Databricks Free Edition (serverless, Unity Catalog, Delta Lake, Lakeflow Jobs, AI/BI Dashboards) · PySpark · Spark SQL · dbt (`dbt-databricks`, pinned in [`requirements.txt`](requirements.txt)) · Databricks CLI · Git + GitHub CLI · PowerShell · VS Code.
+Databricks Free Edition (serverless, Unity Catalog, Delta Lake, Lakeflow Jobs, AI/BI Dashboards) · PySpark · Spark SQL · dbt (`dbt-databricks`, pinned in the root [`requirements.txt`](../../requirements.txt)) · Databricks CLI · Git + GitHub CLI · PowerShell · VS Code.
 
 ## Data
 
@@ -47,15 +47,14 @@ Databricks Free Edition (serverless, Unity Catalog, Delta Lake, Lakeflow Jobs, A
 
 Everything needed to run this project from zero is in the repo. The dataset is not: the pipeline downloads it from the source.
 
-1. **One-time laptop setup:** [docs/setup.md](../../docs/setup.md) (Databricks CLI, GitHub CLI, Git folder in the workspace).
-2. **Project venv** (inside this folder, on `D:`): `python -m venv .venv`, activate, `pip config --site set global.no-cache-dir true`, `pip install -r requirements.txt`.
-3. **Unity Catalog objects:** run [`setup.sql`](setup.sql) in the Databricks SQL Editor (catalog `pipelines`, schemas `p001_bronze/silver/gold`, volume `raw_files`). Idempotent.
-4. **Create and run the job:** `databricks jobs create --json @jobs/p001_pipeline.json`, then run `p001_pipeline`. It downloads the data, builds bronze and silver and runs `dbt build`, end to end. Nothing is uploaded by hand.
-5. **Showcase:** open `notebooks/99_showcase` for the summary.
+1. **One-time laptop setup:** [docs/setup.md](../../docs/setup.md) (Databricks CLI, GitHub CLI, repo `.venv` from `requirements.txt`, Git folder in the workspace).
+2. **Unity Catalog objects:** run [`setup.sql`](setup.sql) in the Databricks SQL Editor (catalog `pipelines`, schemas `p001_bronze/silver/gold`, volume `raw_files`). Idempotent.
+3. **Create and run the job:** `databricks jobs create --json @jobs/p001_pipeline.json`, then run `p001_pipeline`. It downloads the data, builds bronze and silver and runs `dbt build`, end to end. Nothing is uploaded by hand.
+4. **Showcase:** open `notebooks/99_showcase` for the summary.
 
 To develop or debug a single step, run its notebook interactively in the Git folder, or `dbt build` from PowerShell in `dbt/` (venv active, target `dev`).
 
-Steps 4 and 5 are completed as the project advances.
+Steps 3 and 4 are completed as the project advances.
 
 ## Steps
 
@@ -75,8 +74,7 @@ Branches: `p001/00-setup`, `p001/01-ingestion`, `p001/02-exploration`, `p001/03-
 - [ ] P001.0 One-time setup
   - [x] Databricks CLI installed and authenticated (profile `DEFAULT`)
   - [x] GitHub CLI installed and authenticated
-  - [x] `dbt-databricks` installed
-  - [ ] `.venv` moved into the project folder, built from `requirements.txt`
+  - [x] Repo `.venv` + `dbt-databricks` installed (pinned in root `requirements.txt`)
   - [x] Default SQL warehouse: Serverless Starter
   - [x] Catalog, schemas and volume created ([`setup.sql`](setup.sql))
   - [ ] Repo added as a Git folder in the workspace
