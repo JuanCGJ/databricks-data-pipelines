@@ -1,13 +1,13 @@
 # databricks-data-pipelines
 
-Práctica personal de Data Engineering y Analytics Engineering en Databricks: pipelines ETL/ELT completos (bronze → silver → gold) con PySpark, Spark SQL, Delta Lake, Unity Catalog, dbt, Lakeflow Jobs, Git/GitHub y BI.
+Personal Data Engineering and Analytics Engineering practice on Databricks: end-to-end ETL/ELT pipelines (bronze → silver → gold) with PySpark, Spark SQL, Delta Lake, Unity Catalog, dbt, Lakeflow Jobs, Git/GitHub and BI.
 
-Todo el método (flujo, niveles, estructura, convenciones y herramientas) está en **[docs/estandar.md](docs/estandar.md)**.
+The whole method (flow, levels, structure, conventions and tools) is in **[docs/standard.md](docs/standard.md)**.
 
-## Proyectos
+## Projects
 
-Todos los proyectos son híbridos: web de Databricks + terminal (PowerShell, VS Code). Mismo stack siempre; la dificultad sube alterando pasos del flujo.
+Every project is hybrid: Databricks web UI + terminal (PowerShell, VS Code). Same stack every time; difficulty goes up by altering steps of the flow.
 
-| Proyecto | Nivel | Tema | Pasos alterados | Estado |
-|----------|-------|------|-----------------|--------|
+| Project | Level | Topic | Altered steps | Status |
+|---------|-------|-------|---------------|--------|
 | | | | | |
