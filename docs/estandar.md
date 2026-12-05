@@ -2,42 +2,12 @@
 
 Documento único con el método de trabajo. Se ajusta a medida que avanzamos.
 
-**Idea central:** todos los proyectos usan el mismo stack completo desde p001. Lo que cambia es la dificultad, y se sube alterando o "dañando" uno o más de los 6 pasos.
-
-## Tipos de proyecto
-
-Ambos usan la misma numeración `pNNN`, los mismos 6 pasos y la arquitectura medallion.
-
-| Tipo | Cuándo | Dónde se trabaja | Qué suma |
-|------|--------|------------------|----------|
-| **Estándar** | Por defecto ("nuevo proyecto") | Databricks + mi laptop (VS Code, Git, PowerShell) | El [stack fijo](#stack-fijo-todos-los-proyectos); la dificultad sube alterando pasos |
-| **Producción** | Cuando digo "hoy hacemos proyecto producción" | Proyecto real completo desde la laptop | El stack fijo + herramientas locales (ver [abajo](#proyecto-producción)) |
-
-## Flujo de trabajo por tipo
-
-En los dos tipos los datos se procesan en Databricks; lo que cambia es desde dónde lo controlo.
-
-**Estándar (web de Databricks)**
-1. PowerShell: `git pull` y crear la rama del paso (único uso de terminal, para practicar Git).
-2. Databricks web, en la Git folder del repo: notebooks de ingesta, exploración y limpieza (bronze → silver).
-3. dbt: el proyecto vive en la carpeta `dbt/` del repo. Los archivos se editan en el editor web de Databricks y dbt se ejecuta con un job de Workflows que tiene una **tarea dbt** (silver → gold + tests). No hace falta instalar dbt en la laptop.
-4. Un job de Workflows orquesta todo.
-5. AI/BI Dashboard con las tablas gold.
-6. Commit, push, PR y merge.
-
-**Producción (laptop y terminal)**
-- VS Code + PowerShell.
-- dbt Core instalado en local (`pip install dbt-databricks`); `dbt run` y `dbt test` contra Databricks.
-- Databricks CLI + Asset Bundles para desplegar.
-- Docker + Airflow para orquestar Databricks.
-- pytest + GitHub Actions.
-- Databricks sigue siendo el motor de cómputo.
+**Idea central:** todos los proyectos son iguales y **híbridos** desde p001: trabajo con la web de Databricks y la terminal abiertas a la vez. Mismo stack siempre; la dificultad sube alterando o "dañando" pasos.
 
 ## Cómo funciona
 
-1. Digo **"nuevo proyecto"** (estándar) o **"hoy hacemos proyecto producción"**.
+1. Digo **"nuevo proyecto"**.
 2. Recibo una **ficha**:
-   - **Tipo:** Estándar o Producción.
    - **Problema:** la pregunta de negocio a resolver.
    - **Datos:** fuente externa o datos creados por mí.
    - **Nivel:** Bajo, Medio o Alto.
@@ -49,14 +19,36 @@ En los dos tipos los datos se procesan en Databricks; lo que cambia es desde dó
 
 ## Flujo base (6 pasos)
 
-| # | Paso | Capa | Herramienta principal |
-|---|------|------|-----------------------|
-| 1 | Ingerir | bronze | PySpark |
-| 2 | Explorar | — | Spark SQL |
-| 3 | Limpiar | silver | PySpark / dbt |
-| 4 | Validar (reglas de calidad) | silver | tests de dbt |
-| 5 | Modelar | gold | dbt |
-| 6 | Orquestar y documentar | — | Workflows, AI/BI Dashboard |
+| # | Paso | Capa | Dónde |
+|---|------|------|-------|
+| 1 | Ingerir | bronze | 🌐 notebook PySpark |
+| 2 | Explorar | — | 🌐 notebook Spark SQL |
+| 3 | Limpiar | silver | 🌐 notebook PySpark |
+| 4 | Validar (reglas de calidad) | silver | 💻 tests de dbt |
+| 5 | Modelar | gold | 💻 modelos dbt |
+| 6 | Orquestar y documentar | — | 🌐 Workflows + AI/BI Dashboard, 💻 README y PR |
+
+## Dos lados, siempre abiertos
+
+Los datos se procesan siempre en Databricks; cambia desde dónde lo controlo.
+
+**🌐 Databricks web**
+- Explorar datos y escribir/depurar notebooks (bronze → silver), dentro de la Git folder del repo.
+- Revisar tablas en Unity Catalog.
+- Crear el job de Workflows y revisar sus ejecuciones.
+- Construir el AI/BI Dashboard.
+
+**💻 Terminal (PowerShell) + VS Code**
+- Ciclo Git completo:
+  1. `git pull` y crear la rama del paso (`p001/03-limpieza`).
+  2. Tras hacer commit desde la web: `git pull`, `git log`, `git diff`.
+  3. README y evidencia en VS Code; `git add`, `git commit`, `git push`.
+  4. PR (`gh pr create` o en la web de GitHub) y merge.
+  5. `git checkout main`, `git pull` y borrar la rama.
+- Databricks CLI.
+- dbt Core en local (`dbt-databricks`): `dbt run` y `dbt test` contra Databricks (silver → gold). El job de Workflows también ejecuta dbt con una tarea dbt.
+
+**Preparación única (en p001):** instalar `dbt-databricks` y la Databricks CLI, y autenticarse con `databricks auth login` (perfil local). Nunca tokens en el repo.
 
 ## Stack fijo (todos los proyectos)
 
@@ -66,38 +58,30 @@ En los dos tipos los datos se procesan en Databricks; lo que cambia es desde dó
 - Unity Catalog
 - dbt (dbt-databricks): modelos silver → gold y sus tests
 - Databricks Workflows para orquestar
-- Git + GitHub (ramas y pull requests), desde PowerShell
+- Databricks CLI
+- Git + GitHub (ramas y pull requests) desde PowerShell, y VS Code
 - AI/BI Dashboard para cerrar con análisis, cuando aplique
 
 ## Niveles
 
-| Nivel | Pasos alterados |
-|-------|-----------------|
-| Bajo | Ninguno o uno, con un problema simple |
-| Medio | Dos o tres pasos |
-| Alto | Cuatro o más, o problemas difíciles (cambios de esquema, SCD2, fallos en la orquestación) |
+| Nivel | Qué se altera |
+|-------|---------------|
+| Bajo | Ninguno o un paso, con un problema simple |
+| Medio | Dos o tres pasos, o una herramienta extra |
+| Alto | Cuatro o más pasos, problemas difíciles o varias herramientas extra |
 
 ## Cómo se altera la dificultad
 
-| Paso | Formas de alterarlo |
-|------|---------------------|
-| 1 Ingerir | Varias fuentes, API, cargas incrementales, cambios de esquema |
-| 2 Explorar | Datos sin documentación |
-| 3 Limpiar | Nulos, duplicados, formatos mezclados, fechas erróneas (inyectados) |
-| 4 Validar | Reglas de calidad más estrictas, tabla de cuarentena |
-| 5 Modelar | SCD2, joins complejos |
-| 6 Orquestar | Dependencias, reintentos, fallos |
+Dos formas: dañar los datos o el proceso de un paso, o cambiar la herramienta de ese paso por una más avanzada.
 
-## Proyecto producción
-
-Proyecto completo como en un entorno real, montado desde la laptop. Requiere **Docker Desktop** instalado.
-
-- Docker + Apache Airflow orquestando los jobs de Databricks
-- Databricks CLI y Asset Bundles para desplegar
-- GitHub Actions (CI) y pytest
-- APIs externas con Databricks Secrets
-
-La dificultad también se ajusta alterando pasos, igual que en el estándar.
+| Paso | Dañar el paso | Herramienta extra (opcional) |
+|------|---------------|------------------------------|
+| 1 Ingerir | Varias fuentes, cargas incrementales, cambios de esquema | Auto Loader, Structured Streaming, API externa + Databricks Secrets |
+| 2 Explorar | Datos sin documentación | — |
+| 3 Limpiar | Nulos, duplicados, formatos mezclados, fechas erróneas (inyectados) | pytest para las funciones de limpieza |
+| 4 Validar | Reglas más estrictas, tabla de cuarentena | Lakeflow Declarative Pipelines (expectations) |
+| 5 Modelar | SCD2, joins complejos | — |
+| 6 Orquestar | Dependencias, reintentos, fallos | Airflow en Docker en vez de Workflows, Asset Bundles, GitHub Actions (CI) |
 
 ## Herramientas a dominar
 
@@ -111,27 +95,26 @@ Lista completa para no perderla de vista. Se marca cuando un proyecto la usa de 
 - [ ] Unity Catalog
 - [ ] Workflows / Jobs
 - [ ] dbt (dbt-databricks)
+- [ ] Databricks CLI
 - [ ] AI/BI Dashboards
 - [ ] Git
 - [ ] GitHub (ramas, pull requests)
 - [ ] PowerShell
+- [ ] VS Code
 - [ ] Python
 - [ ] SQL
 
-**Para incorporar en la práctica**
+**Extras para subir la dificultad**
 - [ ] Auto Loader
 - [ ] Structured Streaming
 - [ ] Lakeflow Declarative Pipelines (expectations)
 - [ ] Databricks Asset Bundles
 - [ ] Databricks Secrets + APIs externas
-- [ ] Databricks CLI
 - [ ] GitHub Actions
 - [ ] pytest
-- [ ] Opcionales: Kafka, Terraform, Power BI
-
-**Proyecto producción**
 - [ ] Docker (Docker Desktop)
 - [ ] Apache Airflow
+- [ ] Opcionales: Kafka, Terraform, Power BI
 
 ## Estructura del repo
 
@@ -211,13 +194,15 @@ Secciones del `README.md` del proyecto, en este orden:
 ```powershell
 git checkout main
 git pull
+git checkout -b p001/03-limpieza
 ```
-Revisar en qué paso vamos (ej. `P001.4`).
+Abrir la web de Databricks y revisar en qué paso vamos (ej. `P001.4`).
 
 **Al cerrar**
 ```powershell
+git pull
 git add .
 git commit -m "tipo(p001): mensaje"
 git push
 ```
-Anotar el siguiente paso.
+Abrir el PR, hacer merge y anotar el siguiente paso.

@@ -6,8 +6,8 @@ Todo el método (flujo, niveles, estructura, convenciones y herramientas) está 
 
 ## Proyectos
 
-Dos tipos de proyecto: **estándar** (Databricks + laptop) y **producción** (proyecto completo desde la laptop con Docker y Airflow). Todos usan el mismo stack base; la dificultad sube alterando pasos del flujo.
+Todos los proyectos son híbridos: web de Databricks + terminal (PowerShell, VS Code). Mismo stack siempre; la dificultad sube alterando pasos del flujo.
 
-| Proyecto | Tipo | Nivel | Tema | Pasos alterados | Estado |
-|----------|------|-------|------|-----------------|--------|
-| | | | | | |
+| Proyecto | Nivel | Tema | Pasos alterados | Estado |
+|----------|-------|------|-----------------|--------|
+| | | | | |
