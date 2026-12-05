@@ -227,18 +227,18 @@ __marimo__/
 .databricks/
 .databrickscfg
 
-# Datos: los crudos y pesados quedan fuera del repo (solo muestras en data/sample/)
+# Data: heavy raw data stays out of the repo (only samples in data/sample/)
 **/data/raw/
 *.parquet
 *.csv.gz
 *.zip
 
-# Editores y sistema
+# Editors and OS
 .vscode/
 .DS_Store
 Thumbs.db
 
-# dbt: credenciales y artefactos locales
+# dbt: local credentials and artifacts
 profiles.yml
 **/dbt/target/
 **/dbt/dbt_packages/

@@ -1,3 +1,3 @@
-# Proyectos
+# Projects
 
-Cada proyecto vive en su propia carpeta `pNNN-tema/` (ej. `p001-ventas-retail`) y sigue la plantilla de [docs/estandar.md](../docs/estandar.md#plantilla-de-proyecto).
+Each project lives in its own `pNNN-topic/` folder (e.g. `p001-retail-sales`) and follows the template in [docs/standard.md](../docs/standard.md#project-template).
