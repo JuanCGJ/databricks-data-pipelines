@@ -71,7 +71,33 @@ When a new package is needed: `pip install <package>`, then `pip freeze > requir
 ## 5. Databricks workspace
 
 - **Default SQL warehouse:** *SQL Warehouses* → *Serverless Starter* (the only one in Free Edition). Use it in the SQL Editor.
-- **Git folder:** *Workspace* → *Create* → *Git folder* → paste the repo URL. Notebooks are edited there, on the current step branch, and committed from the web UI. This is the **dev** copy; the job runs `main` straight from GitHub.
+- **Git folder:** see section 6.
+
+## 6. Connect the repo to Databricks (Git folder)
+
+**What it is:** a *Git folder* is a copy of the GitHub repo inside the Databricks workspace. It has a branch selector and a Git dialog (pull, commit, push), like `git` in PowerShell but in the web UI.
+
+**Why:** in a company, production code lives in Git, never only in someone's workspace. Notebooks are written in the Git folder, reviewed through a pull request and merged into `main`; the Lakeflow job then reads its code from `main` on GitHub. The Git folder is the **dev** copy; the job is **prod**.
+
+**Connect it (once):**
+
+1. **Link GitHub to Databricks:** top-right user icon → *Settings* → *Linked accounts* → *Git integration* → provider **GitHub** → *Link Git account* → authorize the **Databricks GitHub App** in the browser and give it access to `databricks-data-pipelines`. No personal access token is copied anywhere.
+2. **Create the Git folder:** left sidebar *Workspace* → *Home* → *Create* → *Git folder*.
+   - Git repository URL: `https://github.com/JuanCGJ/databricks-data-pipelines.git`
+   - Git provider: **GitHub** (filled in from the URL)
+   - Folder name: `databricks-data-pipelines`
+   - *Create Git folder*.
+3. **Check:** `Home/databricks-data-pipelines` shows the repo files and the branch selector shows `main`.
+
+**Daily use:**
+
+| When | In the Git folder |
+|------|-------------------|
+| A step starts | Branch selector → switch to the step branch (e.g. `p001/01-ingestion`, created from PowerShell and pushed) or create it there from `main`. Never edit notebooks on `main`. |
+| Work is ready | Branch name → Git dialog → review the changed files → commit message `type(p001): message` → *Commit & Push*. Then `git pull` on the laptop. |
+| A PR was merged | Switch back to `main` → *Pull*. |
+
+Docs: [Connect your Git provider](https://docs.databricks.com/aws/en/repos/get-access-tokens-from-git-provider) · [Git folders](https://docs.databricks.com/aws/en/repos/)
 
 ## What is never committed
 
