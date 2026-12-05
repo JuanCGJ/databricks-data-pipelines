@@ -232,6 +232,7 @@ __marimo__/
 *.parquet
 *.csv.gz
 *.zip
+*.xlsx
 
 # Editors and OS
 .vscode/

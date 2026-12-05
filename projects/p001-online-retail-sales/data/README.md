@@ -35,13 +35,15 @@ The logic lives in `notebooks/01_ingestion` (written in step 1):
 
 1. If the file is not in the Volume yet (or a `force` flag is set), download the zip from the source URL into the Volume.
 2. Unzip it inside the Volume.
-3. Read the `.xlsx` (it is Excel, not CSV: a library such as `openpyxl` is needed) and load it into `pipelines.p001_bronze.sales_raw`.
+3. Read the `.xlsx` (it is Excel, not CSV: a library such as `openpyxl` is needed; in the job it is declared in the task's serverless environment) with every column as string, add `_ingested_at` and `_source_file`, and **overwrite** `pipelines.p001_bronze.sales_raw`.
 
-Running it again does not download the file twice. The Lakeflow job runs the same notebook, so extraction is part of the pipeline.
+Parameters (notebook widgets, passed by the job): `catalog` (default `pipelines`), `source_url` (the URL above) and `force` (default `false`). No path is hard-coded twice.
+
+Running it again does not download the file twice and does not duplicate rows (overwrite). The Lakeflow job runs the same notebook as its first task, with retries, so extraction is part of the pipeline.
 
 ## Fallback (only if the source is blocked)
 
-If Databricks cannot reach the source (Free Edition limits outbound internet), download the zip on the laptop, upload it and delete the local copy:
+If Databricks cannot reach the source (Free Edition limits outbound internet), download the zip into a temporary folder on `D:` (never `C:`), upload it and delete the local copy. The notebook then finds the file in the Volume and skips the download:
 
 ```powershell
 databricks fs cp "online+retail.zip" dbfs:/Volumes/pipelines/p001_bronze/raw_files/
