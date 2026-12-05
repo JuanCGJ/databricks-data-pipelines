@@ -237,3 +237,9 @@ __marimo__/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# dbt: credenciales y artefactos locales
+profiles.yml
+**/dbt/target/
+**/dbt/dbt_packages/
+**/dbt/logs/

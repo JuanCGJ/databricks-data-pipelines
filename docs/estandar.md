@@ -2,7 +2,11 @@
 
 Documento único con el método de trabajo. Se ajusta a medida que avanzamos.
 
-**Idea central:** todos los proyectos son iguales y **híbridos** desde p001: trabajo con la web de Databricks y la terminal abiertas a la vez. Mismo stack siempre; la dificultad sube alterando o "dañando" pasos.
+**Idea central:** todos los proyectos son iguales y **híbridos** desde p001: trabajo con la web de Databricks y la terminal abiertas a la vez, como en un equipo de datos real. Mismo stack siempre; la dificultad sube alterando o "dañando" pasos.
+
+**Reglas fijas**
+- Cada proyecto usa **PySpark y Spark SQL**, nunca solo uno de los dos.
+- **Git y dbt** se guían paso a paso, con explicación de cada comando, porque son las habilidades más nuevas.
 
 ## Cómo funciona
 
@@ -19,14 +23,14 @@ Documento único con el método de trabajo. Se ajusta a medida que avanzamos.
 
 ## Flujo base (6 pasos)
 
-| # | Paso | Capa | Dónde |
-|---|------|------|-------|
-| 1 | Ingerir | bronze | 🌐 notebook PySpark |
-| 2 | Explorar | — | 🌐 notebook Spark SQL |
-| 3 | Limpiar | silver | 🌐 notebook PySpark |
-| 4 | Validar (reglas de calidad) | silver | 💻 tests de dbt |
-| 5 | Modelar | gold | 💻 modelos dbt |
-| 6 | Orquestar y documentar | — | 🌐 Workflows + AI/BI Dashboard, 💻 README y PR |
+| # | Paso | Capa | Dónde | Lenguaje |
+|---|------|------|-------|----------|
+| 1 | Ingerir | bronze | 🌐 notebook | PySpark |
+| 2 | Explorar | — | 🌐 notebook | Spark SQL |
+| 3 | Limpiar | silver | 🌐 notebook | PySpark + Spark SQL |
+| 4 | Validar (reglas de calidad) | silver | 💻 tests de dbt | SQL |
+| 5 | Modelar | gold | 💻 modelos dbt | SQL |
+| 6 | Orquestar y documentar | — | 🌐 Lakeflow Jobs + AI/BI Dashboard, 💻 README y PR | — |
 
 ## Dos lados, siempre abiertos
 
@@ -35,7 +39,7 @@ Los datos se procesan siempre en Databricks; cambia desde dónde lo controlo.
 **🌐 Databricks web**
 - Explorar datos y escribir/depurar notebooks (bronze → silver), dentro de la Git folder del repo.
 - Revisar tablas en Unity Catalog.
-- Crear el job de Workflows y revisar sus ejecuciones.
+- Crear el job (Lakeflow Jobs, antes Workflows) y revisar sus ejecuciones.
 - Construir el AI/BI Dashboard.
 
 **💻 Terminal (PowerShell) + VS Code**
@@ -46,9 +50,15 @@ Los datos se procesan siempre en Databricks; cambia desde dónde lo controlo.
   4. PR (`gh pr create` o en la web de GitHub) y merge.
   5. `git checkout main`, `git pull` y borrar la rama.
 - Databricks CLI.
-- dbt Core en local (`dbt-databricks`): `dbt run` y `dbt test` contra Databricks (silver → gold). El job de Workflows también ejecuta dbt con una tarea dbt.
+- dbt Core en local (`dbt-databricks`): `dbt run` y `dbt test` contra Databricks (silver → gold). El job también ejecuta dbt con una tarea dbt (si Free Edition no la permite, dbt se ejecuta desde la terminal).
 
-**Preparación única (en p001):** instalar `dbt-databricks` y la Databricks CLI, y autenticarse con `databricks auth login` (perfil local). Nunca tokens en el repo.
+**Preparación única (en p001):** instalar la Databricks CLI, `dbt-databricks` y GitHub CLI (`gh`); autenticarse con `databricks auth login` y `gh auth login`. Las credenciales quedan en el perfil local (`~/.databrickscfg`, `~/.dbt/profiles.yml`), fuera del repo.
+
+## Límites de Free Edition
+
+- Solo cómputo serverless y un SQL warehouse `2X-Small`.
+- Máximo 5 tareas de jobs en paralelo; un pipeline activo por tipo.
+- Salida a internet limitada a dominios de confianza: algunas APIs externas pueden no responder desde Databricks.
 
 ## Stack fijo (todos los proyectos)
 
@@ -57,7 +67,7 @@ Los datos se procesan siempre en Databricks; cambia desde dónde lo controlo.
 - Delta Lake
 - Unity Catalog
 - dbt (dbt-databricks): modelos silver → gold y sus tests
-- Databricks Workflows para orquestar
+- Lakeflow Jobs (Workflows) para orquestar
 - Databricks CLI
 - Git + GitHub (ramas y pull requests) desde PowerShell, y VS Code
 - AI/BI Dashboard para cerrar con análisis, cuando aplique
@@ -93,7 +103,7 @@ Lista completa para no perderla de vista. Se marca cuando un proyecto la usa de 
 - [ ] Spark SQL
 - [ ] Delta Lake (MERGE, time travel)
 - [ ] Unity Catalog
-- [ ] Workflows / Jobs
+- [ ] Lakeflow Jobs (Workflows)
 - [ ] dbt (dbt-databricks)
 - [ ] Databricks CLI
 - [ ] AI/BI Dashboards
@@ -137,12 +147,10 @@ Proyectos con 3 dígitos: `p001`, `p002`, ... El progreso se cita como `P001.4` 
 pNNN-tema/
   README.md
   notebooks/
-    01_ingesta
-    02_exploracion
-    03_limpieza
-    04_validacion
-    05_modelado
-  dbt/          proyecto dbt (modelos y tests)
+    01_ingesta       PySpark
+    02_exploracion   Spark SQL
+    03_limpieza      PySpark + Spark SQL
+  dbt/          validación (tests) y modelado gold (modelos)
   src/          funciones reutilizables
   tests/        pruebas
   data/sample/  muestras pequeñas (nunca datos pesados)
@@ -184,7 +192,7 @@ Secciones del `README.md` del proyecto, en este orden:
 ## Seguridad
 
 - Nunca contraseñas, tokens ni credenciales en el repo.
-- Van en **Databricks Secrets** o en un `.env` (ignorado por `.gitignore`).
+- Van en **Databricks Secrets**, en el perfil local de la CLI y de dbt, o en un `.env` (ignorado por `.gitignore`).
 - En el repo solo `.env.example`, con valores `xxx`.
 - Datos crudos pesados fuera del repo; solo muestras pequeñas en `data/sample/`.
 
