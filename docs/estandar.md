@@ -8,7 +8,7 @@ Documento único con el método de trabajo. Se ajusta a medida que avanzamos.
 2. Recibo una **ficha de 5 líneas**:
    - **Problema:** la pregunta de negocio a resolver.
    - **Datos:** fuente externa o datos creados por mí.
-   - **Nivel:** bajo / medio / alto (de unas horas a un día).
+   - **Nivel:** el de su etapa en la [ruta de dominio](#ruta-de-dominio) (de unas horas a un día).
    - **Reto:** el problema que traen los datos o que se inyecta a propósito.
    - **Herramienta nueva:** una sola por proyecto.
 3. Apruebo la ficha.
@@ -26,13 +26,27 @@ Documento único con el método de trabajo. Se ajusta a medida que avanzamos.
 | 5 | Modelar | gold |
 | 6 | Orquestar y documentar | — |
 
+## Ruta de dominio
+
+Guía (no plan fijo) de qué nivel tiene cada proyecto y qué domino en cada etapa. Siempre con los mismos 6 pasos; la meta es llegar a unos 100 proyectos.
+
+| Etapa | Proyectos | Nivel | Lo nuevo que domino |
+|-------|-----------|-------|---------------------|
+| 1 | p001–p005 | Bajo | Databricks Free Edition, notebooks (PySpark y Spark SQL), Delta Lake, Unity Catalog, Workflows, Git con ramas y PRs, PowerShell |
+| 2 | p006–p010 | Bajo–Medio | Cargas incrementales, MERGE y time travel, Auto Loader, AI/BI Dashboards |
+| 3 | p011–p020 | Medio | dbt, tests de calidad, Lakeflow Declarative Pipelines |
+| 4 | p021–p030 | Medio–Alto | Asset Bundles, GitHub Actions (CI), pytest, APIs externas + Secrets, Databricks CLI |
+| 5 | p031–p100 | Alto | Docker + Airflow, Structured Streaming, datasets creados con problemas difíciles; opcionales: Kafka, Terraform, Power BI |
+
 ## Niveles
 
-| Nivel | Datos | Herramientas |
-|-------|-------|--------------|
-| Bajo | Dataset público y limpio | Notebooks + Workflows |
-| Medio | Varias fuentes reales con errores | + dbt, tests de calidad, dashboard |
-| Alto | Dataset creado con Python, con problemas a propósito (datos tardíos, cambios de esquema, cargas incrementales, volumen) | + Airflow/Docker, streaming, CI |
+| Nivel | Datos |
+|-------|-------|
+| Bajo | Dataset público y limpio |
+| Bajo–Medio | Dataset público con cargas por lotes o incrementales |
+| Medio | Varias fuentes reales con errores |
+| Medio–Alto | Fuentes reales vía API, con más automatización |
+| Alto | Dataset creado con Python, con problemas a propósito (datos tardíos, cambios de esquema, volumen) |
 
 ## Stack por pieza
 
@@ -45,42 +59,42 @@ Documento único con el método de trabajo. Se ajusta a medida que avanzamos.
 
 ## Herramientas a dominar
 
-Lista completa para no perderla de vista. Se marca cuando un proyecto la usa de verdad.
+Lista completa para no perderla de vista. Entre paréntesis, la etapa donde aparece. Se marca cuando un proyecto la usa de verdad.
 
 **Databricks**
-- [ ] Databricks Free Edition
-- [ ] Spark / PySpark
-- [ ] Spark SQL
-- [ ] Delta Lake (MERGE, time travel)
-- [ ] Unity Catalog
-- [ ] Workflows / Jobs
-- [ ] Auto Loader
-- [ ] Structured Streaming
-- [ ] Lakeflow Declarative Pipelines (expectations)
-- [ ] Databricks Asset Bundles
-- [ ] Databricks Secrets
-- [ ] Databricks CLI
-- [ ] AI/BI Dashboards
+- [ ] Databricks Free Edition (1)
+- [ ] Spark / PySpark (1)
+- [ ] Spark SQL (1)
+- [ ] Delta Lake (MERGE, time travel) (1–2)
+- [ ] Unity Catalog (1)
+- [ ] Workflows / Jobs (1)
+- [ ] Auto Loader (2)
+- [ ] Structured Streaming (5)
+- [ ] Lakeflow Declarative Pipelines (expectations) (3)
+- [ ] Databricks Asset Bundles (4)
+- [ ] Databricks Secrets (4)
+- [ ] Databricks CLI (4)
+- [ ] AI/BI Dashboards (2)
 
 **Código y versionado**
-- [ ] Git
-- [ ] GitHub (ramas, pull requests)
-- [ ] GitHub Actions
-- [ ] PowerShell
-- [ ] Python
-- [ ] SQL
-- [ ] pytest
+- [ ] Git (1)
+- [ ] GitHub (ramas, pull requests) (1)
+- [ ] GitHub Actions (4)
+- [ ] PowerShell (1)
+- [ ] Python (1)
+- [ ] SQL (1)
+- [ ] pytest (4)
 
 **Transformación y orquestación**
-- [ ] dbt (dbt-databricks)
-- [ ] Docker
-- [ ] Apache Airflow
-- [ ] APIs externas
+- [ ] dbt (dbt-databricks) (3)
+- [ ] Docker (5)
+- [ ] Apache Airflow (5)
+- [ ] APIs externas (4)
 
 **Opcionales**
-- [ ] Kafka
-- [ ] Terraform
-- [ ] Power BI
+- [ ] Kafka (5)
+- [ ] Terraform (5)
+- [ ] Power BI (5)
 
 ## Estructura del repo
 
