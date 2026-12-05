@@ -1,13 +1,13 @@
 # databricks-data-pipelines
 
-Práctica personal de Data Engineering y Analytics Engineering en Databricks: pipelines ETL/ELT completos (bronze → silver → gold) con Spark, Delta Lake, Git/GitHub y, poco a poco, dbt, orquestación y BI.
+Práctica personal de Data Engineering y Analytics Engineering en Databricks: pipelines ETL/ELT completos (bronze → silver → gold) con Spark, Delta Lake, Unity Catalog, dbt, Workflows, Git/GitHub y BI.
 
 Todo el método (flujo, niveles, estructura, convenciones y herramientas) está en **[docs/estandar.md](docs/estandar.md)**.
 
 ## Proyectos
 
-Ciclos de 9 proyectos: 3 Bajo, 3 Medio, 3 Alto.
+Todos los proyectos usan el mismo stack; la dificultad sube alterando pasos del flujo.
 
-| Proyecto | Ciclo | Nivel | Tema | Estado |
-|----------|-------|-------|------|--------|
+| Proyecto | Nivel | Tema | Pasos alterados | Estado |
+|----------|-------|------|-----------------|--------|
 | | | | | |

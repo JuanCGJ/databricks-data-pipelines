@@ -2,95 +2,92 @@
 
 Documento único con el método de trabajo. Se ajusta a medida que avanzamos.
 
+**Idea central:** todos los proyectos usan el mismo stack completo desde p001. Lo que cambia es la dificultad, y se sube alterando o "dañando" uno o más de los 6 pasos.
+
 ## Cómo funciona
 
 1. Digo **"nuevo proyecto"**.
-2. Recibo una **ficha de 5 líneas**:
+2. Recibo una **ficha**:
    - **Problema:** la pregunta de negocio a resolver.
    - **Datos:** fuente externa o datos creados por mí.
-   - **Nivel:** Bajo, Medio o Alto, según la posición del proyecto en su [ciclo de 9](#ciclos-y-niveles). De unas horas a un día.
-   - **Reto:** el problema que traen los datos o que se inyecta a propósito.
-   - **Herramienta nueva:** una sola por proyecto.
+   - **Nivel:** Bajo, Medio o Alto.
+   - **Pasos alterados:** qué pasos se dañan y cómo (ver [tabla](#cómo-se-altera-la-dificultad)).
+   - **Resultado:** qué tablas gold y qué dashboard quedan al final.
 3. Apruebo la ficha.
 4. Hago los 6 pasos del flujo base.
 5. Cierro el proyecto (README completo, evidencia, PR a `main`).
 
 ## Flujo base (6 pasos)
 
-| # | Paso | Capa |
-|---|------|------|
-| 1 | Ingerir | bronze |
-| 2 | Explorar | — |
-| 3 | Limpiar | silver |
-| 4 | Validar (reglas de calidad) | silver |
-| 5 | Modelar | gold |
-| 6 | Orquestar y documentar | — |
+| # | Paso | Capa | Herramienta principal |
+|---|------|------|-----------------------|
+| 1 | Ingerir | bronze | PySpark |
+| 2 | Explorar | — | Spark SQL |
+| 3 | Limpiar | silver | PySpark / dbt |
+| 4 | Validar (reglas de calidad) | silver | tests de dbt |
+| 5 | Modelar | gold | dbt |
+| 6 | Orquestar y documentar | — | Workflows, AI/BI Dashboard |
 
-## Ciclos y niveles
+## Stack fijo (todos los proyectos)
 
-Los proyectos van en **ciclos de 9**: 3 Bajo, 3 Medio, 3 Alto, y vuelve a empezar.
+- Arquitectura medallion: bronze → silver → gold
+- Spark / PySpark y Spark SQL
+- Delta Lake
+- Unity Catalog
+- dbt (dbt-databricks): modelos silver → gold y sus tests
+- Databricks Workflows para orquestar
+- Git + GitHub (ramas y pull requests), desde PowerShell
+- AI/BI Dashboard para cerrar con análisis, cuando aplique
 
-| Posición en el ciclo | Ejemplos | Nivel |
-|----------------------|----------|-------|
-| 1–3 | p001–p003, p010–p012, ... | Bajo |
-| 4–6 | p004–p006, p013–p015, ... | Medio |
-| 7–9 | p007–p009, p016–p018, ... | Alto |
+## Niveles
 
-**Regla:** cada ciclo trae herramientas que aún no he usado (guía: la lista de [herramientas a dominar](#herramientas-a-dominar)). Siempre con los mismos 6 pasos.
+| Nivel | Pasos alterados |
+|-------|-----------------|
+| Bajo | Ninguno o uno, con un problema simple |
+| Medio | Dos o tres pasos |
+| Alto | Cuatro o más, o problemas difíciles (cambios de esquema, SCD2, fallos en la orquestación) |
 
-| Nivel | Qué tipo de datos | Herramientas que se practican |
-|-------|-------------------|-------------------------------|
-| Bajo | Dataset público y limpio, por lotes o incremental | Databricks Free Edition, notebooks (PySpark y Spark SQL), Delta Lake (MERGE, time travel), Unity Catalog, Workflows, Git con ramas y PRs, PowerShell, AI/BI Dashboards |
-| Medio | Varias fuentes reales con errores, incluidas APIs | Auto Loader, dbt, tests de calidad, Lakeflow Declarative Pipelines, pytest, APIs externas + Secrets, Databricks CLI |
-| Alto | Dataset creado con Python, con problemas a propósito (datos tardíos, cambios de esquema, volumen) | Asset Bundles, GitHub Actions (CI), Docker + Airflow, Structured Streaming; opcionales: Kafka, Terraform, Power BI |
+## Cómo se altera la dificultad
 
-## Stack por pieza
-
-| Pieza | Empieza con | Evoluciona a |
-|-------|-------------|--------------|
-| Transformar | Notebooks PySpark / SQL | dbt |
-| Orquestar | Databricks Workflows | Airflow (con Docker en local) |
-| Versionar | Git + GitHub | Pull requests + GitHub Actions |
-| Analizar | SQL | AI/BI Dashboards |
+| Paso | Formas de alterarlo |
+|------|---------------------|
+| 1 Ingerir | Varias fuentes, API, cargas incrementales, cambios de esquema |
+| 2 Explorar | Datos sin documentación |
+| 3 Limpiar | Nulos, duplicados, formatos mezclados, fechas erróneas (inyectados) |
+| 4 Validar | Reglas de calidad más estrictas, tabla de cuarentena |
+| 5 Modelar | SCD2, joins complejos |
+| 6 Orquestar | Dependencias, reintentos, fallos |
 
 ## Herramientas a dominar
 
-Lista completa para no perderla de vista. Entre paréntesis, el nivel donde se practica. Se marca cuando un proyecto la usa de verdad.
+Lista completa para no perderla de vista. Se marca cuando un proyecto la usa de verdad.
 
-**Databricks**
-- [ ] Databricks Free Edition (Bajo)
-- [ ] Spark / PySpark (Bajo)
-- [ ] Spark SQL (Bajo)
-- [ ] Delta Lake (MERGE, time travel) (Bajo)
-- [ ] Unity Catalog (Bajo)
-- [ ] Workflows / Jobs (Bajo)
-- [ ] Auto Loader (Medio)
-- [ ] Structured Streaming (Alto)
-- [ ] Lakeflow Declarative Pipelines (expectations) (Medio)
-- [ ] Databricks Asset Bundles (Alto)
-- [ ] Databricks Secrets (Medio)
-- [ ] Databricks CLI (Medio)
-- [ ] AI/BI Dashboards (Bajo)
+**Stack fijo (todos los proyectos)**
+- [ ] Databricks Free Edition
+- [ ] Spark / PySpark
+- [ ] Spark SQL
+- [ ] Delta Lake (MERGE, time travel)
+- [ ] Unity Catalog
+- [ ] Workflows / Jobs
+- [ ] dbt (dbt-databricks)
+- [ ] AI/BI Dashboards
+- [ ] Git
+- [ ] GitHub (ramas, pull requests)
+- [ ] PowerShell
+- [ ] Python
+- [ ] SQL
 
-**Código y versionado**
-- [ ] Git (Bajo)
-- [ ] GitHub (ramas, pull requests) (Bajo)
-- [ ] GitHub Actions (Alto)
-- [ ] PowerShell (Bajo)
-- [ ] Python (Bajo)
-- [ ] SQL (Bajo)
-- [ ] pytest (Medio)
-
-**Transformación y orquestación**
-- [ ] dbt (dbt-databricks) (Medio)
-- [ ] Docker (Alto)
-- [ ] Apache Airflow (Alto)
-- [ ] APIs externas (Medio)
-
-**Opcionales**
-- [ ] Kafka (Alto)
-- [ ] Terraform (Alto)
-- [ ] Power BI (Alto)
+**Para incorporar en la práctica**
+- [ ] Auto Loader
+- [ ] Structured Streaming
+- [ ] Lakeflow Declarative Pipelines (expectations)
+- [ ] Databricks Asset Bundles
+- [ ] Databricks Secrets + APIs externas
+- [ ] Databricks CLI
+- [ ] GitHub Actions
+- [ ] pytest
+- [ ] Docker + Apache Airflow (orquestador alternativo)
+- [ ] Opcionales: Kafka, Terraform, Power BI
 
 ## Estructura del repo
 
@@ -118,6 +115,7 @@ pNNN-tema/
     03_limpieza
     04_validacion
     05_modelado
+  dbt/          proyecto dbt (modelos y tests)
   src/          funciones reutilizables
   tests/        pruebas
   data/sample/  muestras pequeñas (nunca datos pesados)
