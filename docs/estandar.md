@@ -4,10 +4,20 @@ Documento único con el método de trabajo. Se ajusta a medida que avanzamos.
 
 **Idea central:** todos los proyectos usan el mismo stack completo desde p001. Lo que cambia es la dificultad, y se sube alterando o "dañando" uno o más de los 6 pasos.
 
+## Tipos de proyecto
+
+Ambos usan la misma numeración `pNNN`, los mismos 6 pasos y la arquitectura medallion.
+
+| Tipo | Cuándo | Dónde se trabaja | Qué suma |
+|------|--------|------------------|----------|
+| **Estándar** | Por defecto ("nuevo proyecto") | Databricks + mi laptop (VS Code, Git, PowerShell) | El [stack fijo](#stack-fijo-todos-los-proyectos); la dificultad sube alterando pasos |
+| **⭐ Estrella** | Cuando digo "hoy hacemos proyecto estrella" | Proyecto real completo desde la laptop | El stack fijo + herramientas locales (ver [abajo](#proyecto-estrella)) |
+
 ## Cómo funciona
 
-1. Digo **"nuevo proyecto"**.
+1. Digo **"nuevo proyecto"** (estándar) o **"hoy hacemos proyecto estrella"**.
 2. Recibo una **ficha**:
+   - **Tipo:** estándar o ⭐ estrella.
    - **Problema:** la pregunta de negocio a resolver.
    - **Datos:** fuente externa o datos creados por mí.
    - **Nivel:** Bajo, Medio o Alto.
@@ -58,6 +68,17 @@ Documento único con el método de trabajo. Se ajusta a medida que avanzamos.
 | 5 Modelar | SCD2, joins complejos |
 | 6 Orquestar | Dependencias, reintentos, fallos |
 
+## Proyecto estrella
+
+Proyecto completo como en un entorno real, montado desde la laptop. Requiere **Docker Desktop** instalado.
+
+- Docker + Apache Airflow orquestando los jobs de Databricks
+- Databricks CLI y Asset Bundles para desplegar
+- GitHub Actions (CI) y pytest
+- APIs externas con Databricks Secrets
+
+La dificultad también se ajusta alterando pasos, igual que en el estándar.
+
 ## Herramientas a dominar
 
 Lista completa para no perderla de vista. Se marca cuando un proyecto la usa de verdad.
@@ -86,8 +107,11 @@ Lista completa para no perderla de vista. Se marca cuando un proyecto la usa de 
 - [ ] Databricks CLI
 - [ ] GitHub Actions
 - [ ] pytest
-- [ ] Docker + Apache Airflow (orquestador alternativo)
 - [ ] Opcionales: Kafka, Terraform, Power BI
+
+**Proyecto estrella**
+- [ ] Docker (Docker Desktop)
+- [ ] Apache Airflow
 
 ## Estructura del repo
 
