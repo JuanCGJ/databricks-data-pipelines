@@ -8,7 +8,7 @@ Documento único con el método de trabajo. Se ajusta a medida que avanzamos.
 2. Recibo una **ficha de 5 líneas**:
    - **Problema:** la pregunta de negocio a resolver.
    - **Datos:** fuente externa o datos creados por mí.
-   - **Nivel:** el de su etapa en la [ruta de dominio](#ruta-de-dominio) (de unas horas a un día).
+   - **Nivel:** lo elijo yo: Bajo, Bajo–Medio, Medio, Medio–Alto o Alto (ver [niveles](#niveles-y-herramientas)). De unas horas a un día.
    - **Reto:** el problema que traen los datos o que se inyecta a propósito.
    - **Herramienta nueva:** una sola por proyecto.
 3. Apruebo la ficha.
@@ -26,27 +26,17 @@ Documento único con el método de trabajo. Se ajusta a medida que avanzamos.
 | 5 | Modelar | gold |
 | 6 | Orquestar y documentar | — |
 
-## Ruta de dominio
+## Niveles y herramientas
 
-Guía (no plan fijo) de qué nivel tiene cada proyecto y qué domino en cada etapa. Siempre con los mismos 6 pasos; la meta es llegar a unos 100 proyectos.
+El número del proyecto es solo correlativo. El nivel se elige ese día (p013 puede ser Bajo); no hace falta ir en orden. Siempre con los mismos 6 pasos.
 
-| Etapa | Proyectos | Nivel | Lo nuevo que domino |
-|-------|-----------|-------|---------------------|
-| 1 | p001–p005 | Bajo | Databricks Free Edition, notebooks (PySpark y Spark SQL), Delta Lake, Unity Catalog, Workflows, Git con ramas y PRs, PowerShell |
-| 2 | p006–p010 | Bajo–Medio | Cargas incrementales, MERGE y time travel, Auto Loader, AI/BI Dashboards |
-| 3 | p011–p020 | Medio | dbt, tests de calidad, Lakeflow Declarative Pipelines |
-| 4 | p021–p030 | Medio–Alto | Asset Bundles, GitHub Actions (CI), pytest, APIs externas + Secrets, Databricks CLI |
-| 5 | p031–p100 | Alto | Docker + Airflow, Structured Streaming, datasets creados con problemas difíciles; opcionales: Kafka, Terraform, Power BI |
-
-## Niveles
-
-| Nivel | Datos |
-|-------|-------|
-| Bajo | Dataset público y limpio |
-| Bajo–Medio | Dataset público con cargas por lotes o incrementales |
-| Medio | Varias fuentes reales con errores |
-| Medio–Alto | Fuentes reales vía API, con más automatización |
-| Alto | Dataset creado con Python, con problemas a propósito (datos tardíos, cambios de esquema, volumen) |
+| Nivel | Qué tipo de datos | Herramientas que se practican |
+|-------|-------------------|-------------------------------|
+| Bajo | Dataset público y limpio | Databricks Free Edition, notebooks (PySpark y Spark SQL), Delta Lake, Unity Catalog, Workflows, Git con ramas y PRs, PowerShell |
+| Bajo–Medio | Dataset público con cargas por lotes o incrementales | Cargas incrementales, MERGE y time travel, Auto Loader, AI/BI Dashboards |
+| Medio | Varias fuentes reales con errores | dbt, tests de calidad, Lakeflow Declarative Pipelines |
+| Medio–Alto | Fuentes reales vía API, con más automatización | Asset Bundles, GitHub Actions (CI), pytest, APIs externas + Secrets, Databricks CLI |
+| Alto | Dataset creado con Python, con problemas a propósito (datos tardíos, cambios de esquema, volumen) | Docker + Airflow, Structured Streaming; opcionales: Kafka, Terraform, Power BI |
 
 ## Stack por pieza
 
@@ -59,42 +49,42 @@ Guía (no plan fijo) de qué nivel tiene cada proyecto y qué domino en cada eta
 
 ## Herramientas a dominar
 
-Lista completa para no perderla de vista. Entre paréntesis, la etapa donde aparece. Se marca cuando un proyecto la usa de verdad.
+Lista completa para no perderla de vista. Entre paréntesis, el nivel donde se practica. Se marca cuando un proyecto la usa de verdad.
 
 **Databricks**
-- [ ] Databricks Free Edition (1)
-- [ ] Spark / PySpark (1)
-- [ ] Spark SQL (1)
-- [ ] Delta Lake (MERGE, time travel) (1–2)
-- [ ] Unity Catalog (1)
-- [ ] Workflows / Jobs (1)
-- [ ] Auto Loader (2)
-- [ ] Structured Streaming (5)
-- [ ] Lakeflow Declarative Pipelines (expectations) (3)
-- [ ] Databricks Asset Bundles (4)
-- [ ] Databricks Secrets (4)
-- [ ] Databricks CLI (4)
-- [ ] AI/BI Dashboards (2)
+- [ ] Databricks Free Edition (Bajo)
+- [ ] Spark / PySpark (Bajo)
+- [ ] Spark SQL (Bajo)
+- [ ] Delta Lake (MERGE, time travel) (Bajo y Bajo–Medio)
+- [ ] Unity Catalog (Bajo)
+- [ ] Workflows / Jobs (Bajo)
+- [ ] Auto Loader (Bajo–Medio)
+- [ ] Structured Streaming (Alto)
+- [ ] Lakeflow Declarative Pipelines (expectations) (Medio)
+- [ ] Databricks Asset Bundles (Medio–Alto)
+- [ ] Databricks Secrets (Medio–Alto)
+- [ ] Databricks CLI (Medio–Alto)
+- [ ] AI/BI Dashboards (Bajo–Medio)
 
 **Código y versionado**
-- [ ] Git (1)
-- [ ] GitHub (ramas, pull requests) (1)
-- [ ] GitHub Actions (4)
-- [ ] PowerShell (1)
-- [ ] Python (1)
-- [ ] SQL (1)
-- [ ] pytest (4)
+- [ ] Git (Bajo)
+- [ ] GitHub (ramas, pull requests) (Bajo)
+- [ ] GitHub Actions (Medio–Alto)
+- [ ] PowerShell (Bajo)
+- [ ] Python (Bajo)
+- [ ] SQL (Bajo)
+- [ ] pytest (Medio–Alto)
 
 **Transformación y orquestación**
-- [ ] dbt (dbt-databricks) (3)
-- [ ] Docker (5)
-- [ ] Apache Airflow (5)
-- [ ] APIs externas (4)
+- [ ] dbt (dbt-databricks) (Medio)
+- [ ] Docker (Alto)
+- [ ] Apache Airflow (Alto)
+- [ ] APIs externas (Medio–Alto)
 
 **Opcionales**
-- [ ] Kafka (5)
-- [ ] Terraform (5)
-- [ ] Power BI (5)
+- [ ] Kafka (Alto)
+- [ ] Terraform (Alto)
+- [ ] Power BI (Alto)
 
 ## Estructura del repo
 

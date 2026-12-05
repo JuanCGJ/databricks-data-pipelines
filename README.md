@@ -6,6 +6,6 @@ Todo el método (flujo, niveles, estructura, convenciones y herramientas) está 
 
 ## Proyectos
 
-| Proyecto | Tema | Etapa | Nivel | Estado |
-|----------|------|-------|-------|--------|
-| | | | | |
+| Proyecto | Tema | Nivel | Estado |
+|----------|------|-------|--------|
+| | | | |
