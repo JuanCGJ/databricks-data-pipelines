@@ -6,6 +6,8 @@ Todo el método (flujo, niveles, estructura, convenciones y herramientas) está 
 
 ## Proyectos
 
-| Proyecto | Tema | Nivel | Estado |
-|----------|------|-------|--------|
-| | | | |
+Ciclos de 9 proyectos: 3 Bajo, 3 Medio, 3 Alto.
+
+| Proyecto | Ciclo | Nivel | Tema | Estado |
+|----------|-------|-------|------|--------|
+| | | | | |

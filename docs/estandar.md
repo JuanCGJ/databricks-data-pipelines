@@ -8,7 +8,7 @@ Documento único con el método de trabajo. Se ajusta a medida que avanzamos.
 2. Recibo una **ficha de 5 líneas**:
    - **Problema:** la pregunta de negocio a resolver.
    - **Datos:** fuente externa o datos creados por mí.
-   - **Nivel:** lo elijo yo: Bajo, Bajo–Medio, Medio, Medio–Alto o Alto (ver [niveles](#niveles-y-herramientas)). De unas horas a un día.
+   - **Nivel:** Bajo, Medio o Alto, según la posición del proyecto en su [ciclo de 9](#ciclos-y-niveles). De unas horas a un día.
    - **Reto:** el problema que traen los datos o que se inyecta a propósito.
    - **Herramienta nueva:** una sola por proyecto.
 3. Apruebo la ficha.
@@ -26,17 +26,23 @@ Documento único con el método de trabajo. Se ajusta a medida que avanzamos.
 | 5 | Modelar | gold |
 | 6 | Orquestar y documentar | — |
 
-## Niveles y herramientas
+## Ciclos y niveles
 
-El número del proyecto es solo correlativo. El nivel se elige ese día (p013 puede ser Bajo); no hace falta ir en orden. Siempre con los mismos 6 pasos.
+Los proyectos van en **ciclos de 9**: 3 Bajo, 3 Medio, 3 Alto, y vuelve a empezar.
+
+| Posición en el ciclo | Ejemplos | Nivel |
+|----------------------|----------|-------|
+| 1–3 | p001–p003, p010–p012, ... | Bajo |
+| 4–6 | p004–p006, p013–p015, ... | Medio |
+| 7–9 | p007–p009, p016–p018, ... | Alto |
+
+**Regla:** cada ciclo trae herramientas que aún no he usado (guía: la lista de [herramientas a dominar](#herramientas-a-dominar)). Siempre con los mismos 6 pasos.
 
 | Nivel | Qué tipo de datos | Herramientas que se practican |
 |-------|-------------------|-------------------------------|
-| Bajo | Dataset público y limpio | Databricks Free Edition, notebooks (PySpark y Spark SQL), Delta Lake, Unity Catalog, Workflows, Git con ramas y PRs, PowerShell |
-| Bajo–Medio | Dataset público con cargas por lotes o incrementales | Cargas incrementales, MERGE y time travel, Auto Loader, AI/BI Dashboards |
-| Medio | Varias fuentes reales con errores | dbt, tests de calidad, Lakeflow Declarative Pipelines |
-| Medio–Alto | Fuentes reales vía API, con más automatización | Asset Bundles, GitHub Actions (CI), pytest, APIs externas + Secrets, Databricks CLI |
-| Alto | Dataset creado con Python, con problemas a propósito (datos tardíos, cambios de esquema, volumen) | Docker + Airflow, Structured Streaming; opcionales: Kafka, Terraform, Power BI |
+| Bajo | Dataset público y limpio, por lotes o incremental | Databricks Free Edition, notebooks (PySpark y Spark SQL), Delta Lake (MERGE, time travel), Unity Catalog, Workflows, Git con ramas y PRs, PowerShell, AI/BI Dashboards |
+| Medio | Varias fuentes reales con errores, incluidas APIs | Auto Loader, dbt, tests de calidad, Lakeflow Declarative Pipelines, pytest, APIs externas + Secrets, Databricks CLI |
+| Alto | Dataset creado con Python, con problemas a propósito (datos tardíos, cambios de esquema, volumen) | Asset Bundles, GitHub Actions (CI), Docker + Airflow, Structured Streaming; opcionales: Kafka, Terraform, Power BI |
 
 ## Stack por pieza
 
@@ -55,31 +61,31 @@ Lista completa para no perderla de vista. Entre paréntesis, el nivel donde se p
 - [ ] Databricks Free Edition (Bajo)
 - [ ] Spark / PySpark (Bajo)
 - [ ] Spark SQL (Bajo)
-- [ ] Delta Lake (MERGE, time travel) (Bajo y Bajo–Medio)
+- [ ] Delta Lake (MERGE, time travel) (Bajo)
 - [ ] Unity Catalog (Bajo)
 - [ ] Workflows / Jobs (Bajo)
-- [ ] Auto Loader (Bajo–Medio)
+- [ ] Auto Loader (Medio)
 - [ ] Structured Streaming (Alto)
 - [ ] Lakeflow Declarative Pipelines (expectations) (Medio)
-- [ ] Databricks Asset Bundles (Medio–Alto)
-- [ ] Databricks Secrets (Medio–Alto)
-- [ ] Databricks CLI (Medio–Alto)
-- [ ] AI/BI Dashboards (Bajo–Medio)
+- [ ] Databricks Asset Bundles (Alto)
+- [ ] Databricks Secrets (Medio)
+- [ ] Databricks CLI (Medio)
+- [ ] AI/BI Dashboards (Bajo)
 
 **Código y versionado**
 - [ ] Git (Bajo)
 - [ ] GitHub (ramas, pull requests) (Bajo)
-- [ ] GitHub Actions (Medio–Alto)
+- [ ] GitHub Actions (Alto)
 - [ ] PowerShell (Bajo)
 - [ ] Python (Bajo)
 - [ ] SQL (Bajo)
-- [ ] pytest (Medio–Alto)
+- [ ] pytest (Medio)
 
 **Transformación y orquestación**
 - [ ] dbt (dbt-databricks) (Medio)
 - [ ] Docker (Alto)
 - [ ] Apache Airflow (Alto)
-- [ ] APIs externas (Medio–Alto)
+- [ ] APIs externas (Medio)
 
 **Opcionales**
 - [ ] Kafka (Alto)
