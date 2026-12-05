@@ -140,7 +140,7 @@ projects/
 LICENSE
 ```
 
-Projects use 3 digits: `p001`, `p002`, ... Progress is referenced as `P001.4` (project 1, step 4).
+Projects use 3 digits: `p001`, `p002`, ... Progress is referenced as `P001.4` (project 1, step 4); step 0 is the project's setup (`P001.0`).
 
 ## Project template
 
@@ -196,6 +196,22 @@ Project `README.md` sections, in this order:
 - They go in **Databricks Secrets**, in the local CLI and dbt profiles, or in a `.env` (ignored by `.gitignore`).
 - The repo only has `.env.example`, with `xxx` values.
 - Heavy raw data stays out of the repo; only small samples in `data/sample/`.
+
+## Working session
+
+How every session runs, step by step:
+
+1. **Start:** `git pull` and state the current step (e.g. `P001.0`; step 0 is the project's setup).
+2. **The guide explains the step:** a short concept and why it matters in real data teams, the goal, the logic in words, the functions or commands to look up, a link to the official docs, and where to click in each tool.
+3. **I write the code and run the commands.** Pipeline code is always written by me.
+4. **I report the result** (output, error or code):
+   - It works → the step is closed.
+   - It fails → we fix it on the spot.
+   - I'm stuck → hints in three levels: an idea, then the exact function, then a short snippet. Full code only when I ask for it explicitly.
+5. **Code review:** errors, bad practices and improvements, each with the reason.
+6. **End:** commit, push and note the next step.
+
+Git and dbt are always guided with every command explained.
 
 ## Session start and close
 
