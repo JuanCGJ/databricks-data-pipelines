@@ -25,12 +25,14 @@ flowchart LR
     D -->|dbt tests| D
     D -->|dbt models| E[(gold<br/>p001_gold.*)]
     E --> F[AI/BI Dashboard]
-    J[Lakeflow Job<br/>p001_pipeline] -.runs.-> C & D & E
+    J[Lakeflow Job<br/>p001_pipeline<br/>code from main] -.runs.-> B & C & D & E
 ```
+
+The job runs three tasks with no manual step: `01_ingestion` (download + bronze) → `03_cleaning` (silver) → `dbt build` (tests on silver, then gold and its tests). `02_exploration` is analysis only and is not in the job.
 
 ## Stack
 
-Databricks Free Edition (serverless, Unity Catalog, Delta Lake, Lakeflow Jobs, AI/BI Dashboards) · PySpark · Spark SQL · dbt (`dbt-databricks`) · Databricks CLI · Git + GitHub CLI · PowerShell · VS Code.
+Databricks Free Edition (serverless, Unity Catalog, Delta Lake, Lakeflow Jobs, AI/BI Dashboards) · PySpark · Spark SQL · dbt (`dbt-databricks`, pinned in [`requirements.txt`](requirements.txt)) · Databricks CLI · Git + GitHub CLI · PowerShell · VS Code.
 
 ## Data
 
@@ -45,14 +47,15 @@ Databricks Free Edition (serverless, Unity Catalog, Delta Lake, Lakeflow Jobs, A
 
 Everything needed to run this project from zero is in the repo. The dataset is not: the pipeline downloads it from the source.
 
-1. **One-time laptop setup:** [docs/setup.md](../../docs/setup.md) (Databricks CLI, GitHub CLI, `.venv` + dbt, Git folder in the workspace).
-2. **Unity Catalog objects:** run [`setup.sql`](setup.sql) in the Databricks SQL Editor (catalog `pipelines`, schemas `p001_bronze/silver/gold`, volume `raw_files`). Idempotent.
-3. **Notebooks** in Databricks, in order: `notebooks/01_ingestion` (downloads the zip into `/Volumes/pipelines/p001_bronze/raw_files/`, see [`data/README.md`](data/README.md), and loads bronze) → `02_exploration` → `03_cleaning`.
-4. **dbt** from PowerShell (venv active), in `projects/p001-online-retail-sales/dbt/`: `dbt run`, then `dbt test`.
-5. **Job:** run `p001_pipeline` from `jobs/` (Lakeflow Jobs).
-6. **Showcase:** open `notebooks/99_showcase` for the summary.
+1. **One-time laptop setup:** [docs/setup.md](../../docs/setup.md) (Databricks CLI, GitHub CLI, Git folder in the workspace).
+2. **Project venv** (inside this folder, on `D:`): `python -m venv .venv`, activate, `pip config --site set global.no-cache-dir true`, `pip install -r requirements.txt`.
+3. **Unity Catalog objects:** run [`setup.sql`](setup.sql) in the Databricks SQL Editor (catalog `pipelines`, schemas `p001_bronze/silver/gold`, volume `raw_files`). Idempotent.
+4. **Create and run the job:** `databricks jobs create --json @jobs/p001_pipeline.json`, then run `p001_pipeline`. It downloads the data, builds bronze and silver and runs `dbt build`, end to end. Nothing is uploaded by hand.
+5. **Showcase:** open `notebooks/99_showcase` for the summary.
 
-Steps 3 to 6 are filled in as the project advances.
+To develop or debug a single step, run its notebook interactively in the Git folder, or `dbt build` from PowerShell in `dbt/` (venv active, target `dev`).
+
+Steps 4 and 5 are completed as the project advances.
 
 ## Steps
 
@@ -61,9 +64,9 @@ Steps 3 to 6 are filled in as the project advances.
 | 1 | Ingest (extract + load, bronze) | 🌐 `notebooks/01_ingestion` (PySpark) | Source file in the Volume + `pipelines.p001_bronze.sales_raw` |
 | 2 | Explore | 🌐 `notebooks/02_exploration` (Spark SQL) | List of data problems found |
 | 3 | Clean (silver) | 🌐 `notebooks/03_cleaning` (PySpark + Spark SQL) | `pipelines.p001_silver.sales` |
-| 4 | Validate | 💻 `dbt/` tests | Quality rules passing on silver |
+| 4 | Validate | 💻 `dbt/` tests | Quality rules passing on silver (the job's quality gate) |
 | 5 | Model (gold) | 💻 `dbt/` models | `pipelines.p001_gold.*` tables |
-| 6 | Orchestrate & document | 🌐 Lakeflow Jobs + AI/BI Dashboard + `notebooks/99_showcase`, 💻 README + PR | Job `p001_pipeline`, dashboard, showcase notebook with outputs, 3 screenshots |
+| 6 | Orchestrate & document | 🌐 Lakeflow Jobs + AI/BI Dashboard + `notebooks/99_showcase`, 💻 README + PR | Job `p001_pipeline` (Git source `main`, parameters, retries, failure email) exported to `jobs/p001_pipeline.json`, dashboard, showcase notebook with outputs, 3 screenshots |
 
 Branches: `p001/00-setup`, `p001/01-ingestion`, `p001/02-exploration`, `p001/03-cleaning`, `p001/04-validation`, `p001/05-modeling`, `p001/06-orchestration`.
 
@@ -72,16 +75,17 @@ Branches: `p001/00-setup`, `p001/01-ingestion`, `p001/02-exploration`, `p001/03-
 - [ ] P001.0 One-time setup
   - [x] Databricks CLI installed and authenticated (profile `DEFAULT`)
   - [x] GitHub CLI installed and authenticated
-  - [x] `.venv` + `dbt-databricks` installed
+  - [x] `dbt-databricks` installed
+  - [ ] `.venv` moved into the project folder, built from `requirements.txt`
   - [x] Default SQL warehouse: Serverless Starter
   - [x] Catalog, schemas and volume created ([`setup.sql`](setup.sql))
   - [ ] Repo added as a Git folder in the workspace
-- [ ] P001.1 Ingest: download the source into the Volume + load bronze
+- [ ] P001.1 Ingest: download the source into the Volume (idempotent, parameters) + load bronze with `_ingested_at` and `_source_file`
 - [ ] P001.2 Explore
 - [ ] P001.3 Clean (silver)
 - [ ] P001.4 Validate (dbt tests)
 - [ ] P001.5 Model (gold, dbt)
-- [ ] P001.6 Orchestrate & document
+- [ ] P001.6 Orchestrate & document (job runs ingestion → cleaning → dbt build from `main`)
 - [ ] Showcase notebook `99_showcase` run and committed with outputs
 
 ## Results

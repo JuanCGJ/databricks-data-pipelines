@@ -8,6 +8,9 @@ Single document with the working method. It is adjusted as we go.
 - Every project uses **PySpark and Spark SQL**, never only one of them.
 - **Git and dbt** are guided step by step, explaining each command, because they are the newest skills.
 - Everything in the repo is written in English.
+- **Realism first:** every design choice mirrors how a real company runs a production pipeline. If a step would be automated in a company, it is automated here. The UI is for exploring, debugging and monitoring, not for doing the work by hand.
+- **Data never goes through the laptop.** The pipeline extracts it from the source.
+- **The laptop never uses `C:`** beyond the base installs. Everything lives in `D:\Proyectos`.
 
 ## How it works
 
@@ -33,6 +36,14 @@ Single document with the working method. It is adjusted as we go.
 | 5 | Model | gold | 💻 dbt models | SQL |
 | 6 | Orchestrate and document | — | 🌐 Lakeflow Jobs + AI/BI Dashboard + `99_showcase` notebook, 💻 README and PR | — |
 
+Steps 1 to 5 are **developed** interactively (notebooks in the web UI, dbt from the terminal). In **production** the Lakeflow job runs them end to end with no manual step:
+
+```
+01_ingestion  →  03_cleaning  →  dbt build (tests on silver, then gold models and their tests)
+```
+
+`02_exploration` is analysis, not production: it is never a job task.
+
 ## Two sides, always open
 
 Data is always processed in Databricks; what changes is where I control it from.
@@ -51,19 +62,19 @@ Data is always processed in Databricks; what changes is where I control it from.
   4. PR (`gh pr create` or on the GitHub website) and merge.
   5. `git checkout main`, `git pull` and delete the branch.
 - Databricks CLI.
-- Local dbt Core (`dbt-databricks`): `dbt run` and `dbt test` against Databricks (silver → gold). The job also runs dbt with a dbt task (if Free Edition does not allow it, dbt runs from the terminal).
+- Local dbt Core (`dbt-databricks`) for development: `dbt build` against Databricks (tests on silver, gold models, their tests). In production the job runs the same project with a [dbt task](https://docs.databricks.com/aws/en/jobs/tasks/dbt). If Free Edition does not allow the dbt task, it is written down in Issues & solutions and dbt runs from the terminal after the job.
 
-**One-time setup (in p001):** install the Databricks CLI, `dbt-databricks` and GitHub CLI (`gh`); authenticate with `databricks auth login` and `gh auth login`. Credentials stay in local profiles (`~/.databrickscfg`, and the dbt `profiles.yml` inside the project, ignored by Git), never committed. See [Laptop setup](#laptop-setup).
+**One-time setup (in p001):** install the Databricks CLI and GitHub CLI (`gh`); authenticate with `databricks auth login` and `gh auth login`. Credentials stay in local profiles (`~/.databrickscfg`, and the dbt `profiles.yml` inside each project, ignored by Git), never committed. See [Laptop setup](#laptop-setup).
 
 ## Laptop setup
 
-Full commands, in order: **[docs/setup.md](setup.md)**. Summary:
+Full commands, in order: **[docs/setup.md](setup.md)**. Rule: **never use `C:`** beyond the base installs already there (Python, Git, VS Code, Databricks CLI, GitHub CLI). Everything else lives in `D:\Proyectos`.
 
-Keep `C:` free: everything that grows lives inside the repo folder on `D:\Proyectos\databricks-data-pipelines`. Only general installs (Python, Git, Databricks CLI, GitHub CLI) go on `C:`.
-
-- **Virtual environment** in the repo root: `python -m venv .venv`, then `.\.venv\Scripts\Activate.ps1`.
-- **No pip cache:** with the venv active, `pip config --site set global.no-cache-dir true` (the setting is saved inside `.venv`, so it only affects this project).
-- **dbt profile** inside the project: `profiles.yml` sits in the project's `dbt/` folder (dbt reads it from the folder where it runs), not in `~/.dbt/`.
+- **Repo** cloned in `D:\Proyectos\databricks-data-pipelines`.
+- **One virtual environment per project**, inside its folder: `projects/pNNN-topic/.venv`. Each project installs and uses only its own packages, so projects never break each other.
+- **Pinned dependencies:** each project has a `requirements.txt` (e.g. `dbt-databricks==1.x.y`). The venv is rebuilt from it with `pip install -r requirements.txt`, like any real team does.
+- **No pip cache:** with the venv active, `pip config --site set global.no-cache-dir true` (saved inside that `.venv`, so nothing is cached on `C:`).
+- **Project config and documents inside the project:** the dbt `profiles.yml` sits in the project's `dbt/` folder (dbt reads it from the folder where it runs), not in `~/.dbt/`. Private files are gitignored.
 - `.gitignore` already excludes `.venv`, `profiles.yml`, dbt `target/`, `logs/` and `.env`: none of them is ever committed.
 
 ## Reproducibility
@@ -82,7 +93,27 @@ Data never goes through the laptop. Like in a real company, the pipeline extract
 - **Step 1 Ingest = Extract + Load.** The `01_ingestion` notebook downloads the source file with Python straight into the project's Volume (`/Volumes/pipelines/pNNN_bronze/raw_files/`), unzips or converts it there if needed, and then loads the bronze table.
 - **Idempotent:** if the file is already in the Volume, the download is skipped (unless a `force` flag is set). Running the notebook again never duplicates data.
 - **Runs in the job:** because extraction is code, the Lakeflow job runs it too; nobody uploads files by hand.
-- **Fallback** only when Free Edition cannot reach the source domain (outbound internet is limited): download on the laptop and upload with `databricks fs cp <file> dbfs:/Volumes/pipelines/pNNN_bronze/raw_files/`, then delete the local copy.
+- **Fallback** only when Free Edition cannot reach the source domain (outbound internet is limited): download into a temporary folder on `D:` (never `C:`), upload with `databricks fs cp <file> dbfs:/Volumes/pipelines/pNNN_bronze/raw_files/`, then delete the local copy.
+
+## Production rules
+
+Light, but the same rules a real data team follows. Each one is applied in the step where it appears.
+
+| Rule | How |
+|------|-----|
+| **Everything runs in the job** | The Lakeflow job runs every production task (ingestion included). Running it twice gives the same result. |
+| **Code from `main`** | Job tasks use **Git** as source ([docs](https://docs.databricks.com/aws/en/jobs/git)), branch `main`: production only runs reviewed, merged code, never a personal workspace copy. |
+| **Parameters, not hard-coded values** | Notebooks read widgets (e.g. `catalog`, `source_url`, `force`) with sensible defaults; the job passes them as job parameters. Paths are built from the parameters in one place. |
+| **Idempotent writes** | Full loads replace the table (`mode("overwrite")` / `CREATE OR REPLACE TABLE`); incremental loads use `MERGE`. Never a blind `append`. |
+| **Bronze = source as it is + metadata** | No business logic in bronze; columns read as strings so a bad value never breaks the load; two extra columns: `_ingested_at` (load timestamp) and `_source_file` (file it came from). Types and cleaning go to silver. |
+| **Quality gate** | `dbt build` runs the tests on silver before building gold: if a test fails, gold is not built and the job fails. |
+| **Monitoring** | Email notification on job failure; retries on the ingestion task (sources can be flaky); an optional schedule, paused when the project closes to save Free Edition quota. |
+| **Job as code** | The job definition is exported to `jobs/pNNN_pipeline.json` with the Databricks CLI and committed, so it can be recreated with `databricks jobs create --json @jobs/pNNN_pipeline.json`. (Asset Bundles are the next level, a High extra.) |
+| **Dependencies declared** | Python libraries a task needs (e.g. `openpyxl`) are declared in the job's serverless environment, not installed by hand. |
+
+**Dev vs prod.** Free Edition has one workspace, so the separation is by *where code runs*: **dev** is my step branch in the Git folder, run interactively, and dbt from the laptop (target `dev`); **prod** is the job, which runs `main`. The catalog is a parameter, so a separate `pipelines_dev` catalog can be added later (Medium extra) without touching code.
+
+**Notebook format.** Pipeline notebooks are committed as source (no outputs, clean diffs in PRs). Only `99_showcase` is committed as `.ipynb` with outputs.
 
 ## Documentation as we go
 
@@ -181,7 +212,7 @@ README.md          project index
 docs/standard.md   this document
 docs/setup.md      one-time laptop setup
 projects/
-  p001-retail-sales/
+  p001-online-retail-sales/
   p002-.../
 .gitignore
 .env.example
@@ -195,19 +226,21 @@ Projects use 3 digits: `p001`, `p002`, ... Progress is referenced as `P001.4` (p
 ```
 pNNN-topic/
   README.md
-  setup.sql     Unity Catalog objects (catalog, schemas, volume), idempotent
+  setup.sql         Unity Catalog objects (catalog, schemas, volume), idempotent
+  requirements.txt  pinned Python packages of this project (e.g. dbt-databricks)
+  .venv/            this project's virtual environment (ignored by Git)
   notebooks/
     01_ingestion     PySpark
     02_exploration   Spark SQL
     03_cleaning      PySpark + Spark SQL
     99_showcase      final summary, committed with outputs
-  dbt/          validation (tests) and gold modeling (models)
+  dbt/          validation (tests) and gold modeling (models); profiles.yml here, ignored
   src/          reusable functions
   tests/        tests
   data/
     README.md   source URL, license, Volume path, manual fallback
     sample/     small samples (never heavy data)
-  jobs/         job definition
+  jobs/         job definition exported as code (pNNN_pipeline.json)
   evidence/     the few screenshots requested (usually 3)
 ```
 
@@ -278,8 +311,9 @@ Every project ends with the notebook `notebooks/99_showcase`: one notebook that 
 - Job: `p001_pipeline`
 
 **Git**
-- `main` always stable.
-- One branch per step: `p001/03-cleaning`, merged into `main` through a pull request.
+- `main` always stable: it is what the job runs. Nobody commits to `main` directly.
+- One branch per step: `p001/03-cleaning`, merged into `main` through a pull request (squash merge), then the branch is deleted.
+- In the Databricks Git folder, switch to the same step branch before editing notebooks; after the merge, switch it back to `main` and pull.
 - Commits: `type(p001): message`, with `type` = `feat`, `fix`, `docs` or `chore`.
   - E.g.: `feat(p001): ingest sales into bronze`
 
@@ -290,6 +324,8 @@ Every project ends with the notebook `notebooks/99_showcase`: one notebook that 
 
 - Never passwords, tokens or credentials in the repo.
 - They go in **Databricks Secrets**, in the local CLI and dbt profiles, or in a `.env` (ignored by `.gitignore`).
+- An API key used by a notebook lives in a secret scope (`databricks secrets create-scope`, `databricks secrets put-secret`) and is read with `dbutils.secrets.get(scope, key)`; it is never printed or passed as a plain job parameter.
+- The job runs with its owner's identity and the dbt task uses the SQL warehouse: no personal tokens inside the job.
 - The repo only has `.env.example`, with `xxx` values.
 - Heavy raw data stays out of the repo; only small samples in `data/sample/`.
 
@@ -311,19 +347,22 @@ Git and dbt are always guided with every command explained.
 
 ## Session start and close
 
-**Start** (PowerShell)
+**Start** (PowerShell, from `D:\Proyectos\databricks-data-pipelines`)
 ```powershell
 git checkout main
 git pull
-git checkout -b p001/03-cleaning
+git checkout -b p001/03-cleaning     # only when a new step starts; otherwise: git checkout p001/03-cleaning
+cd projects\p001-online-retail-sales
+.\.venv\Scripts\Activate.ps1         # this project's venv
 ```
-Open the Databricks web UI and check which step we are on (e.g. `P001.4`).
+In Databricks, switch the Git folder to the same branch and check which step we are on (e.g. `P001.4`).
 
 **Close**
 ```powershell
-git pull
-git add .
+git pull                             # bring the commits made from the web UI
+git status                           # check what changed before adding
+git add <files>
 git commit -m "type(p001): message"
-git push
+git push -u origin p001/03-cleaning
 ```
-Open the PR, merge it and note the next step.
+When the step is finished: open the PR, review the diff, squash merge, delete the branch, `git checkout main` + `git pull`, and note the next step.
