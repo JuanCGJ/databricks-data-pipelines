@@ -20,7 +20,7 @@ Single document with the working method. It is adjusted as we go.
    - **Result:** which gold tables and which dashboard exist at the end.
 3. I approve the card.
 4. I complete the 6 steps of the base flow.
-5. I close the project (full README, evidence, PR to `main`).
+5. I close the project: the guide drafts the `99_showcase` notebook, I run it once and commit it with outputs; full README, the few screenshots requested, PR to `main`.
 
 ## Base flow (6 steps)
 
@@ -31,7 +31,7 @@ Single document with the working method. It is adjusted as we go.
 | 3 | Clean | silver | 🌐 notebook | PySpark + Spark SQL |
 | 4 | Validate (quality rules) | silver | 💻 dbt tests | SQL |
 | 5 | Model | gold | 💻 dbt models | SQL |
-| 6 | Orchestrate and document | — | 🌐 Lakeflow Jobs + AI/BI Dashboard, 💻 README and PR | — |
+| 6 | Orchestrate and document | — | 🌐 Lakeflow Jobs + AI/BI Dashboard + `99_showcase` notebook, 💻 README and PR | — |
 
 ## Two sides, always open
 
@@ -53,7 +53,17 @@ Data is always processed in Databricks; what changes is where I control it from.
 - Databricks CLI.
 - Local dbt Core (`dbt-databricks`): `dbt run` and `dbt test` against Databricks (silver → gold). The job also runs dbt with a dbt task (if Free Edition does not allow it, dbt runs from the terminal).
 
-**One-time setup (in p001):** install the Databricks CLI, `dbt-databricks` and GitHub CLI (`gh`); authenticate with `databricks auth login` and `gh auth login`. Credentials stay in local profiles (`~/.databrickscfg`, `~/.dbt/profiles.yml`), outside the repo.
+**One-time setup (in p001):** install the Databricks CLI, `dbt-databricks` and GitHub CLI (`gh`); authenticate with `databricks auth login` and `gh auth login`. Credentials stay in local profiles (`~/.databrickscfg`, and the dbt `profiles.yml` inside the project, ignored by Git), never committed. See [Laptop setup](#laptop-setup).
+
+## Laptop setup
+
+Keep `C:` free: everything that grows lives inside the repo folder on `D:\Proyectos\databricks-data-pipelines`. Only general installs (Python, Git, Databricks CLI, GitHub CLI) go on `C:`.
+
+- **Virtual environment** in the repo root: `python -m venv .venv`, then `.\.venv\Scripts\Activate.ps1`.
+- **No pip cache:** with the venv active, `pip config --site set global.no-cache-dir true` (the setting is saved inside `.venv`, so it only affects this project).
+- **dbt profile** inside the project: `profiles.yml` sits in the project's `dbt/` folder (dbt reads it from the folder where it runs), not in `~/.dbt/`.
+- **Data** (`data/raw/`) also stays inside the project folder.
+- `.gitignore` already excludes `.venv`, `profiles.yml`, dbt `target/`, `logs/` and `.env`: none of them is ever committed.
 
 ## Free Edition limits
 
@@ -151,12 +161,13 @@ pNNN-topic/
     01_ingestion     PySpark
     02_exploration   Spark SQL
     03_cleaning      PySpark + Spark SQL
+    99_showcase      final summary, committed with outputs
   dbt/          validation (tests) and gold modeling (models)
   src/          reusable functions
   tests/        tests
   data/sample/  small samples (never heavy data)
   jobs/         job definition
-  evidence/     screenshots
+  evidence/     the few screenshots requested (usually 3)
 ```
 
 Project `README.md` sections, in this order:
@@ -172,6 +183,34 @@ Project `README.md` sections, in this order:
 9. Issues & solutions
 10. Learning questions
 11. Evidence
+
+The README links to the `99_showcase` notebook (from Results).
+
+## Final showcase
+
+Every project ends with the notebook `notebooks/99_showcase`: a short, clean summary that is easy to present. No long course-style documentation.
+
+**Contents, in this order**
+1. The problem (from the project card).
+2. Layer diagram: bronze → silver → gold.
+3. What happened in each of the 6 steps (one or two lines each).
+4. Row counts per layer.
+5. Data quality results (dbt tests and checks).
+6. Gold tables with native Databricks charts.
+7. Business findings.
+8. Learnings.
+
+**How it is made**
+- The guide drafts it once the project is done (saves time, keeps quality even across projects).
+- I run it once in Databricks and commit it **with outputs saved**, so GitHub renders the tables and charts.
+- The README links to it.
+
+**Screenshots**
+- Charts in the notebook replace most screenshots.
+- The guide says exactly when and where to take each screenshot during the project, and names the file. Usually only 3:
+  - `evidence/job_run.png`: a successful Lakeflow Jobs run.
+  - `evidence/dashboard.png`: the AI/BI Dashboard.
+  - `evidence/uc_lineage.png`: Unity Catalog lineage of a gold table.
 
 ## Conventions
 
