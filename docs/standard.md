@@ -57,6 +57,8 @@ Data is always processed in Databricks; what changes is where I control it from.
 
 ## Laptop setup
 
+Full commands, in order: **[docs/setup.md](setup.md)**. Summary:
+
 Keep `C:` free: everything that grows lives inside the repo folder on `D:\Proyectos\databricks-data-pipelines`. Only general installs (Python, Git, Databricks CLI, GitHub CLI) go on `C:`.
 
 - **Virtual environment** in the repo root: `python -m venv .venv`, then `.\.venv\Scripts\Activate.ps1`.
@@ -64,6 +66,33 @@ Keep `C:` free: everything that grows lives inside the repo folder on `D:\Proyec
 - **dbt profile** inside the project: `profiles.yml` sits in the project's `dbt/` folder (dbt reads it from the folder where it runs), not in `~/.dbt/`.
 - **Data** (`data/raw/`) also stays inside the project folder.
 - `.gitignore` already excludes `.venv`, `profiles.yml`, dbt `target/`, `logs/` and `.env`: none of them is ever committed.
+
+## Reproducibility
+
+Anyone who clones the repo must be able to run every project from zero, even though the data is never committed.
+
+- **`data/README.md`** in every project (tracked): official download link and license, which file, how to convert it, expected size/rows/columns, the local folder (`data/raw/`, ignored by Git) and the Volume path in Databricks, with the upload command.
+- **`setup.sql`** in every project: the Unity Catalog objects it needs (catalog, schemas, volume), idempotent (`IF NOT EXISTS`).
+- **"How to reproduce"** section in every project README: prerequisites ([docs/setup.md](setup.md)) → data → `setup.sql` → notebooks in order → dbt → job → showcase.
+- **[docs/setup.md](setup.md):** one-time laptop setup shared by all projects.
+
+## Documentation as we go
+
+Nothing is left for the end. Each command or piece of code lives in a file, never only in the chat:
+
+| What | Where |
+|------|-------|
+| One-time laptop commands (CLI, gh, venv, dbt install) | `docs/setup.md` |
+| Unity Catalog objects (catalog, schemas, volumes) | project `setup.sql` |
+| Download, conversion and upload of the data | project `data/README.md` |
+| Pipeline code | notebooks, `src/`, `dbt/`, `jobs/` |
+| Progress, issues, learnings | project `README.md` |
+
+At the close of every step:
+- tick the step in the README **Progress** checklist;
+- add any real problem to **Issues & solutions** and any lesson to **Learnings**;
+- if a new one-time command or object was used, add it to `docs/setup.md` or `setup.sql`;
+- commit it with the step's work.
 
 ## Free Edition limits
 
@@ -142,6 +171,7 @@ Full list so none get lost. Each one is checked when a project really uses it.
 ```
 README.md          project index
 docs/standard.md   this document
+docs/setup.md      one-time laptop setup
 projects/
   p001-retail-sales/
   p002-.../
@@ -157,6 +187,7 @@ Projects use 3 digits: `p001`, `p002`, ... Progress is referenced as `P001.4` (p
 ```
 pNNN-topic/
   README.md
+  setup.sql     Unity Catalog objects (catalog, schemas, volume), idempotent
   notebooks/
     01_ingestion     PySpark
     02_exploration   Spark SQL
@@ -165,7 +196,10 @@ pNNN-topic/
   dbt/          validation (tests) and gold modeling (models)
   src/          reusable functions
   tests/        tests
-  data/sample/  small samples (never heavy data)
+  data/
+    README.md   download link, license, conversion, upload command
+    raw/        full dataset, local only (ignored by Git)
+    sample/     small samples (never heavy data)
   jobs/         job definition
   evidence/     the few screenshots requested (usually 3)
 ```
@@ -176,13 +210,14 @@ Project `README.md` sections, in this order:
 2. Architecture (diagram)
 3. Stack
 4. Data (source and license)
-5. Steps
-6. Progress (checklist)
-7. Results
-8. Learnings
-9. Issues & solutions
-10. Learning questions
-11. Evidence
+5. How to reproduce
+6. Steps
+7. Progress (checklist)
+8. Results
+9. Learnings
+10. Issues & solutions
+11. Learning questions
+12. Evidence
 
 The README links to the `99_showcase` notebook (from Results).
 

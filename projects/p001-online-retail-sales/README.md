@@ -39,21 +39,21 @@ Databricks Free Edition (serverless, Unity Catalog, Delta Lake, Lakeflow Jobs, A
 - **Download:** https://archive.ics.uci.edu/static/public/352/online+retail.zip (contains `Online Retail.xlsx`)
 - **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (free to use with attribution).
 - **Columns:** `InvoiceNo`, `StockCode`, `Description`, `Quantity`, `InvoiceDate`, `UnitPrice`, `CustomerID`, `Country`.
-- **In the repo:** never the full file. Only a small sample in `data/sample/` (a few hundred rows). Keep the full file in `data/raw/`, which `.gitignore` excludes.
+- **In the repo:** never the full file. Download and placement instructions: [`data/README.md`](data/README.md). Only a small sample in `data/sample/`; the full file stays in `data/raw/`, which `.gitignore` excludes.
 
-## Before you start (one-time setup)
+## How to reproduce
 
-Do these on the laptop (PowerShell) and in the Databricks web UI. Each one is guided step by step in the session.
+Everything needed to run this project from zero is in the repo, except the dataset (download link below).
 
-- [ ] Install the Databricks CLI and check it: `databricks --version`
-- [ ] Authenticate: `databricks auth login` (creates a profile in `~/.databrickscfg`, outside the repo)
-- [ ] Install the GitHub CLI and authenticate: `gh auth login`
-- [ ] In the repo root on `D:`, create the virtual environment: `python -m venv .venv`, activate it (`.\.venv\Scripts\Activate.ps1`) and disable the pip cache: `pip config --site set global.no-cache-dir true`
-- [ ] Install dbt in the venv: `pip install dbt-databricks`, then `dbt --version`. The dbt `profiles.yml` goes in `dbt/` (ignored by Git)
-- [ ] Download the zip, unzip it into `projects/p001-online-retail-sales/data/raw/` and save the sheet as CSV (Excel → *Save As* → *CSV UTF-8*) as `online_retail.csv`. Note which delimiter Excel used (`,` or `;`, it depends on Windows regional settings): you need it in step 1.
-- [ ] In Databricks (Catalog → **+** → *Create a catalog*): create catalog `pipelines`, then schemas `p001_bronze`, `p001_silver`, `p001_gold`
-- [ ] Create a volume `raw_files` in `p001_bronze` and upload `online_retail.csv` to it: `/Volumes/pipelines/p001_bronze/raw_files/online_retail.csv`
-- [ ] Add the repo as a Git folder in the workspace (Workspace → *Create* → *Git folder*)
+1. **One-time laptop setup:** [docs/setup.md](../../docs/setup.md) (Databricks CLI, GitHub CLI, `.venv` + dbt, Git folder in the workspace).
+2. **Unity Catalog objects:** run [`setup.sql`](setup.sql) in the Databricks SQL Editor (catalog `pipelines`, schemas `p001_bronze/silver/gold`, volume `raw_files`). Idempotent.
+3. **Data:** download, convert and upload the file following [`data/README.md`](data/README.md). It must end up at `/Volumes/pipelines/p001_bronze/raw_files/online_retail.csv`.
+4. **Notebooks** in Databricks, in order: `notebooks/01_ingestion` → `02_exploration` → `03_cleaning`.
+5. **dbt** from PowerShell (venv active), in `projects/p001-online-retail-sales/dbt/`: `dbt run`, then `dbt test`.
+6. **Job:** run `p001_pipeline` from `jobs/` (Lakeflow Jobs).
+7. **Showcase:** open `notebooks/99_showcase` for the summary.
+
+Steps 4 to 7 are filled in as the project advances.
 
 ## Steps
 
@@ -70,7 +70,14 @@ Branches: `p001/00-setup`, `p001/01-ingestion`, `p001/02-exploration`, `p001/03-
 
 ## Progress
 
-- [ ] P001.0 One-time setup (CLI, dbt, gh, catalog, schemas, volume, data upload)
+- [ ] P001.0 One-time setup
+  - [x] Databricks CLI installed and authenticated (profile `DEFAULT`)
+  - [x] GitHub CLI installed and authenticated
+  - [x] `.venv` + `dbt-databricks` installed
+  - [x] Default SQL warehouse: Serverless Starter
+  - [x] Catalog, schemas and volume created ([`setup.sql`](setup.sql))
+  - [ ] Dataset downloaded, converted and uploaded to the volume ([`data/README.md`](data/README.md))
+  - [ ] Repo added as a Git folder in the workspace
 - [ ] P001.1 Ingest (bronze)
 - [ ] P001.2 Explore
 - [ ] P001.3 Clean (silver)
