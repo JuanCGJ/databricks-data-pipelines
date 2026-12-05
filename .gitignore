@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- databricks-data-pipelines ---
+# Databricks (CLI, Asset Bundles)
+.databricks/
+.databrickscfg
+
+# Datos: los crudos y pesados quedan fuera del repo (solo muestras en data/sample/)
+**/data/raw/
+*.parquet
+*.csv.gz
+*.zip
+
+# Editores y sistema
+.vscode/
+.DS_Store
+Thumbs.db
