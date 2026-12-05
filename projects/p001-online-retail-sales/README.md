@@ -71,13 +71,13 @@ Branches: `p001/00-setup`, `p001/01-ingestion`, `p001/02-exploration`, `p001/03-
 
 ## Progress
 
-- [ ] P001.0 One-time setup
+- [x] P001.0 One-time setup
   - [x] Databricks CLI installed and authenticated (profile `DEFAULT`)
   - [x] GitHub CLI installed and authenticated
   - [x] Repo `.venv` + `dbt-databricks` installed (pinned in root `requirements.txt`)
   - [x] Default SQL warehouse: Serverless Starter
   - [x] Catalog, schemas and volume created ([`setup.sql`](setup.sql))
-  - [ ] Repo added as a Git folder in the workspace
+  - [x] Repo added as a Git folder in the workspace (`Home/databricks-data-pipelines`, branch `main`)
 - [ ] P001.1 Ingest: download the source into the Volume (idempotent, parameters) + load bronze with `_ingested_at` and `_source_file`
 - [ ] P001.2 Explore
 - [ ] P001.3 Clean (silver)
