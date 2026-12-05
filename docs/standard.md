@@ -71,9 +71,9 @@ Data is always processed in Databricks; what changes is where I control it from.
 Full commands, in order: **[docs/setup.md](setup.md)**. Rule: **never use `C:`** beyond the base installs already there (Python, Git, VS Code, Databricks CLI, GitHub CLI). Everything else lives in `D:\Proyectos`.
 
 - **Repo** cloned in `D:\Proyectos\databricks-data-pipelines`.
-- **One virtual environment per project**, inside its folder: `projects/pNNN-topic/.venv`. Each project installs and uses only its own packages, so projects never break each other.
-- **Pinned dependencies:** each project has a `requirements.txt` (e.g. `dbt-databricks==1.x.y`). The venv is rebuilt from it with `pip install -r requirements.txt`, like any real team does.
-- **No pip cache:** with the venv active, `pip config --site set global.no-cache-dir true` (saved inside that `.venv`, so nothing is cached on `C:`).
+- **One virtual environment for the whole repo**, at its root: `D:\Proyectos\databricks-data-pipelines\.venv`. Every project shares the same base tools, so they share one venv. Exception: a project that needs different tools (e.g. Airflow) gets its own `.venv` inside its folder.
+- **Pinned dependencies:** the repo root has one `requirements.txt` (e.g. `dbt-databricks==1.13.1`). The venv is rebuilt from it with `pip install -r requirements.txt`, like any real team does.
+- **No pip cache:** with the venv active, `pip config --site set global.no-cache-dir true` (saved inside `.venv`, so nothing is cached on `C:`).
 - **Project config and documents inside the project:** the dbt `profiles.yml` sits in the project's `dbt/` folder (dbt reads it from the folder where it runs), not in `~/.dbt/`. Private files are gitignored.
 - `.gitignore` already excludes `.venv`, `profiles.yml`, dbt `target/`, `logs/` and `.env`: none of them is ever committed.
 
@@ -209,6 +209,7 @@ Full list so none get lost. Each one is checked when a project really uses it.
 
 ```
 README.md          project index
+requirements.txt   pinned Python packages for the laptop side (shared .venv)
 docs/standard.md   this document
 docs/setup.md      one-time laptop setup
 projects/
@@ -227,8 +228,6 @@ Projects use 3 digits: `p001`, `p002`, ... Progress is referenced as `P001.4` (p
 pNNN-topic/
   README.md
   setup.sql         Unity Catalog objects (catalog, schemas, volume), idempotent
-  requirements.txt  pinned Python packages of this project (e.g. dbt-databricks)
-  .venv/            this project's virtual environment (ignored by Git)
   notebooks/
     01_ingestion     PySpark
     02_exploration   Spark SQL
@@ -352,8 +351,7 @@ Git and dbt are always guided with every command explained.
 git checkout main
 git pull
 git checkout -b p001/03-cleaning     # only when a new step starts; otherwise: git checkout p001/03-cleaning
-cd projects\p001-online-retail-sales
-.\.venv\Scripts\Activate.ps1         # this project's venv
+.\.venv\Scripts\Activate.ps1         # the repo's shared venv
 ```
 In Databricks, switch the Git folder to the same branch and check which step we are on (e.g. `P001.4`).
 
