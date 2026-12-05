@@ -208,17 +208,23 @@ Full list so none get lost. Each one is checked when a project really uses it.
 ## Repo structure
 
 ```
-README.md          project index
-requirements.txt   pinned Python packages for the laptop side (shared .venv)
-docs/standard.md   this document
-docs/setup.md      one-time laptop setup
-projects/
-  p001-online-retail-sales/
-  p002-.../
-.gitignore
-.env.example
-LICENSE
+databricks-data-pipelines/
+├── README.md            project index (start here)
+├── LICENSE
+├── requirements.txt     pinned Python packages for the laptop side (dbt-databricks)
+├── .gitignore           what is never committed (.venv, profiles.yml, data, .env)
+├── .env.example         variable names only, with xxx values
+├── .venv/               shared virtual environment, laptop only (ignored by Git)
+├── docs/
+│   ├── standard.md      the method: flow, rules, conventions (source of truth)
+│   └── setup.md         one-time laptop and workspace setup
+└── projects/
+    ├── README.md        how projects are organised
+    ├── p001-online-retail-sales/
+    └── p002-.../
 ```
+
+The same tree exists in three places, kept in sync by Git: **GitHub** (the source of truth), the **laptop** (`D:\Proyectos\databricks-data-pipelines`) and the **Databricks Git folder** (`Home/databricks-data-pipelines`). The only exceptions are files ignored by Git (`.venv/`, `dbt/profiles.yml`, `.env`), which live only on the laptop.
 
 Projects use 3 digits: `p001`, `p002`, ... Progress is referenced as `P001.4` (project 1, step 4); step 0 is the project's setup (`P001.0`).
 
@@ -226,22 +232,26 @@ Projects use 3 digits: `p001`, `p002`, ... Progress is referenced as `P001.4` (p
 
 ```
 pNNN-topic/
-  README.md
-  setup.sql         Unity Catalog objects (catalog, schemas, volume), idempotent
-  notebooks/
-    01_ingestion     PySpark
-    02_exploration   Spark SQL
-    03_cleaning      PySpark + Spark SQL
-    99_showcase      final summary, committed with outputs
-  dbt/          validation (tests) and gold modeling (models); profiles.yml here, ignored
-  src/          reusable functions
-  tests/        tests
-  data/
-    README.md   source URL, license, Volume path, manual fallback
-    sample/     small samples (never heavy data)
-  jobs/         job definition exported as code (pNNN_pipeline.json)
-  evidence/     the few screenshots requested (usually 3)
+├── README.md              project card, steps, progress, results, learnings
+├── setup.sql              Unity Catalog objects (catalog, schemas, volume), idempotent
+├── notebooks/
+│   ├── 01_ingestion       step 1 · PySpark: download source into the Volume + load bronze
+│   ├── 02_exploration     step 2 · Spark SQL: profile the data (not a job task)
+│   ├── 03_cleaning        step 3 · PySpark + Spark SQL: build silver
+│   └── 99_showcase        final summary, committed with outputs
+├── dbt/                   steps 4-5 · tests on silver + gold models
+│   └── profiles.yml       local connection (ignored by Git)
+├── jobs/
+│   └── pNNN_pipeline.json step 6 · Lakeflow job exported as code
+├── src/                   reusable Python functions (when needed)
+├── tests/                 pytest for src/ (when needed)
+├── data/
+│   ├── README.md          source URL, license, Volume path, manual fallback
+│   └── sample/            small sample only (never the full dataset)
+└── evidence/              the few screenshots requested (usually 3)
 ```
+
+Notebook numbers follow the 6-step flow (`01` = step 1 Ingest, `02` = step 2 Explore, `03` = step 3 Clean); steps 4 and 5 live in `dbt/`, step 6 in `jobs/`. `99` keeps the showcase last.
 
 Project `README.md` sections, in this order:
 
