@@ -139,6 +139,27 @@ At the close of every step:
 - Max 5 concurrent job tasks; one active pipeline per type.
 - Outbound internet limited to trusted domains: some external APIs may not respond from Databricks.
 
+## Why notebooks + dbt + Jobs first (and when Lakeflow pipelines)
+
+> 📌 **Reminder:** Databricks makes an ETL look like one click (*Jobs & Pipelines* → *Create new*). We build it by hand first on purpose. The click-based options come later, as a planned extra.
+
+![Jobs & Pipelines → Create new: Ingestion pipeline, ETL pipeline, Job](images/jobs-and-pipelines-create-new.png)
+
+*The three options in* Jobs & Pipelines → Create new *(Free Edition, 2026-12-05).*
+
+| Option | What it is | Fits this repo? |
+|--------|------------|-----------------|
+| **Ingestion pipeline** | [Lakeflow Connect](https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/): managed connectors for SaaS apps (Salesforce, Workday...) and databases (SQL Server...), plus file uploads. | Not for downloading a file from a public URL, which is our step 1. Limited in Free Edition. Optional extra if a project ever has a supported source. |
+| **ETL pipeline** | [Lakeflow Spark Declarative Pipelines](https://docs.databricks.com/aws/en/ldp/) (formerly DLT): I *declare* the bronze, silver and gold tables in SQL or Python; Databricks works out the order, runs it, retries, and checks data quality with *expectations*. | Planned extra (Medium level). Databricks-only syntax; Free Edition allows 1 active pipeline per type. |
+| **Job** | [Lakeflow Jobs](https://docs.databricks.com/aws/en/jobs/): orchestrates notebooks, dbt, SQL and pipelines as tasks with dependencies, schedule, retries and alerts. | ✅ Used in every project, step 6. |
+
+**Why we start with notebooks + dbt + a Job**
+- **Fundamentals before abstraction:** writing the reads, writes, idempotency, ordering and quality checks by hand is what makes it clear what a declarative pipeline automates later.
+- **Portability:** PySpark, Spark SQL and dbt work on any platform (Databricks, Snowflake, BigQuery, Fabric...). Declarative pipeline code only runs on Databricks.
+- **Industry standard:** dbt is the most common tool for the transformation layer in data teams; notebooks + an orchestrated job is the most common Databricks setup.
+
+**Planned:** a Medium-level project rebuilds one of the earlier pipelines with Lakeflow Declarative Pipelines (expectations instead of dbt tests) and compares both: lines of code, run time, data quality handling, what each one hides. Optionally, Lakeflow Connect if a supported source is available.
+
 ## Fixed stack (every project)
 
 - Medallion architecture: bronze → silver → gold
@@ -165,10 +186,10 @@ Two ways: break the data or the process of a step, or swap that step's tool for 
 
 | Step | Break the step | Extra tool (optional) |
 |------|----------------|-----------------------|
-| 1 Ingest | Multiple sources, incremental loads, schema changes | Auto Loader, Structured Streaming, external API + Databricks Secrets |
+| 1 Ingest | Multiple sources, incremental loads, schema changes | Auto Loader, Structured Streaming, external API + Databricks Secrets, Lakeflow Connect (ingestion pipeline) |
 | 2 Explore | Undocumented data | — |
 | 3 Clean | Injected nulls, duplicates, mixed formats, bad dates | pytest for the cleaning functions |
-| 4 Validate | Stricter rules, quarantine table | Lakeflow Declarative Pipelines (expectations) |
+| 4 Validate | Stricter rules, quarantine table | Lakeflow Declarative Pipelines (ETL pipeline with expectations), see [why later](#why-notebooks--dbt--jobs-first-and-when-lakeflow-pipelines) |
 | 5 Model | SCD2, complex joins | — |
 | 6 Orchestrate | Dependencies, retries, failures | Airflow in Docker instead of Lakeflow Jobs, Asset Bundles, GitHub Actions (CI) |
 
@@ -196,7 +217,8 @@ Full list so none get lost. Each one is checked when a project really uses it.
 **Extras to raise difficulty**
 - [ ] Auto Loader
 - [ ] Structured Streaming
-- [ ] Lakeflow Declarative Pipelines (expectations)
+- [ ] Lakeflow Declarative Pipelines (ETL pipeline, expectations)
+- [ ] Lakeflow Connect (ingestion pipeline)
 - [ ] Databricks Asset Bundles
 - [ ] Databricks Secrets + external APIs
 - [ ] GitHub Actions
@@ -217,7 +239,8 @@ databricks-data-pipelines/
 ├── .venv/               shared virtual environment, laptop only (ignored by Git)
 ├── docs/
 │   ├── standard.md      the method: flow, rules, conventions (source of truth)
-│   └── setup.md         one-time laptop and workspace setup
+│   ├── setup.md         one-time laptop and workspace setup
+│   └── images/          screenshots used by the docs
 └── projects/
     ├── README.md        how projects are organised
     ├── p001-online-retail-sales/
