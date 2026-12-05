@@ -188,22 +188,36 @@ The README links to the `99_showcase` notebook (from Results).
 
 ## Final showcase
 
-Every project ends with the notebook `notebooks/99_showcase`: a short, clean summary that is easy to present. No long course-style documentation.
-
-**Contents, in this order**
-1. The problem (from the project card).
-2. Layer diagram: bronze → silver → gold.
-3. What happened in each of the 6 steps (one or two lines each).
-4. Row counts per layer.
-5. Data quality results (dbt tests and checks).
-6. Gold tables with native Databricks charts.
-7. Business findings.
-8. Learnings.
+Every project ends with the notebook `notebooks/99_showcase`: one notebook that tells the story of the pipeline from raw file to business answer. Easy to read and to present in a few minutes. Short: a project showcase, not course notes.
 
 **How it is made**
 - The guide drafts it once the project is done (saves time, keeps quality even across projects).
 - I run it once in Databricks and commit it **with outputs saved**, so GitHub renders the tables and charts.
 - The README links to it.
+
+**Template (sections in this order)**
+
+1. **Header:** title with the project number (`p001 · Online retail sales`), a row of badges (platform, stack, dataset, status) and one paragraph with the scenario: who needs what and why.
+2. **Objectives:** 3 or 4 numbered lines.
+3. **Pipeline at a glance:** layer diagram bronze → silver → gold (Mermaid or a small image), with table names, and a table *Step · Tool · Output*.
+4. **The 6 steps:** one short block per step, always with the same rhythm:
+   - one or two lines on what was done and why;
+   - the key query or a short code cell (only the important lines, never the full notebook);
+   - the output (table or chart);
+   - a bold **Result:** with concrete numbers, or **Interpretation:** when the output needs reading (e.g. "541,909 → 397,884 rows; 135,080 rows without `CustomerID` dropped").
+5. **Row counts per layer:** one query that returns bronze, silver and gold counts side by side.
+6. **Data quality:** the dbt tests and checks with their result (pass/fail, failing rows).
+7. **Gold results:** each gold table with a native Databricks chart and one line of reading.
+8. **Business findings:** 3 to 5 bullets that answer the problem.
+9. **Two-minute summary:** one paragraph in first person that explains the whole project end to end, plus a recap table *Step · Tools · Result*.
+10. **Learnings:** short bullets, each starting with a bold direct statement (e.g. "**Deduplicate on the business key**, not the full row").
+
+**Style rules**
+- Each section opens with a `##` heading and one emoji at most; one idea per cell.
+- Numbers always concrete and formatted (`397,884`, `£8.9M`), never "many rows".
+- Every chart or screenshot has a one-line italic caption below it that says what to look at.
+- Markdown explains, code proves: no long theory, no repeated code.
+- Target: about 30 to 40 cells and readable in 5 minutes.
 
 **Screenshots**
 - Charts in the notebook replace most screenshots.
@@ -211,6 +225,7 @@ Every project ends with the notebook `notebooks/99_showcase`: a short, clean sum
   - `evidence/job_run.png`: a successful Lakeflow Jobs run.
   - `evidence/dashboard.png`: the AI/BI Dashboard.
   - `evidence/uc_lineage.png`: Unity Catalog lineage of a gold table.
+- The showcase embeds them (`![caption](../evidence/job_run.png)`) in steps 6 and 7.
 
 ## Conventions
 
