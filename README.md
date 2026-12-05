@@ -16,7 +16,8 @@ databricks-data-pipelines/
 ├── .venv/               shared virtual environment, laptop only (ignored by Git)
 ├── docs/
 │   ├── standard.md      the method: flow, rules, conventions (source of truth)
-│   └── setup.md         one-time laptop and workspace setup
+│   ├── setup.md         one-time laptop and workspace setup
+│   └── images/          screenshots used by the docs
 └── projects/
     ├── README.md        how projects are organised
     ├── p001-online-retail-sales/
