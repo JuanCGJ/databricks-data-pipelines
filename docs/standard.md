@@ -26,7 +26,7 @@ Single document with the working method. It is adjusted as we go.
 
 | # | Step | Layer | Where | Language |
 |---|------|-------|-------|----------|
-| 1 | Ingest | bronze | 🌐 notebook | PySpark |
+| 1 | Ingest (extract + load) | bronze | 🌐 notebook | PySpark |
 | 2 | Explore | — | 🌐 notebook | Spark SQL |
 | 3 | Clean | silver | 🌐 notebook | PySpark + Spark SQL |
 | 4 | Validate (quality rules) | silver | 💻 dbt tests | SQL |
@@ -64,17 +64,25 @@ Keep `C:` free: everything that grows lives inside the repo folder on `D:\Proyec
 - **Virtual environment** in the repo root: `python -m venv .venv`, then `.\.venv\Scripts\Activate.ps1`.
 - **No pip cache:** with the venv active, `pip config --site set global.no-cache-dir true` (the setting is saved inside `.venv`, so it only affects this project).
 - **dbt profile** inside the project: `profiles.yml` sits in the project's `dbt/` folder (dbt reads it from the folder where it runs), not in `~/.dbt/`.
-- **Data** (`data/raw/`) also stays inside the project folder.
 - `.gitignore` already excludes `.venv`, `profiles.yml`, dbt `target/`, `logs/` and `.env`: none of them is ever committed.
 
 ## Reproducibility
 
 Anyone who clones the repo must be able to run every project from zero, even though the data is never committed.
 
-- **`data/README.md`** in every project (tracked): official download link and license, which file, how to convert it, expected size/rows/columns, the local folder (`data/raw/`, ignored by Git) and the Volume path in Databricks, with the upload command.
+- **`data/README.md`** in every project (tracked): source URL and license, which file, expected size/rows/columns, the Volume path in Databricks and the manual fallback.
 - **`setup.sql`** in every project: the Unity Catalog objects it needs (catalog, schemas, volume), idempotent (`IF NOT EXISTS`).
-- **"How to reproduce"** section in every project README: prerequisites ([docs/setup.md](setup.md)) → data → `setup.sql` → notebooks in order → dbt → job → showcase.
+- **"How to reproduce"** section in every project README: prerequisites ([docs/setup.md](setup.md)) → `setup.sql` → notebooks in order (`01_ingestion` downloads the data) → dbt → job → showcase.
 - **[docs/setup.md](setup.md):** one-time laptop setup shared by all projects.
+
+## Data extraction (automated)
+
+Data never goes through the laptop. Like in a real company, the pipeline extracts it from the source itself:
+
+- **Step 1 Ingest = Extract + Load.** The `01_ingestion` notebook downloads the source file with Python straight into the project's Volume (`/Volumes/pipelines/pNNN_bronze/raw_files/`), unzips or converts it there if needed, and then loads the bronze table.
+- **Idempotent:** if the file is already in the Volume, the download is skipped (unless a `force` flag is set). Running the notebook again never duplicates data.
+- **Runs in the job:** because extraction is code, the Lakeflow job runs it too; nobody uploads files by hand.
+- **Fallback** only when Free Edition cannot reach the source domain (outbound internet is limited): download on the laptop and upload with `databricks fs cp <file> dbfs:/Volumes/pipelines/pNNN_bronze/raw_files/`, then delete the local copy.
 
 ## Documentation as we go
 
@@ -84,7 +92,7 @@ Nothing is left for the end. Each command or piece of code lives in a file, neve
 |------|-------|
 | One-time laptop commands (CLI, gh, venv, dbt install) | `docs/setup.md` |
 | Unity Catalog objects (catalog, schemas, volumes) | project `setup.sql` |
-| Download, conversion and upload of the data | project `data/README.md` |
+| Data source, Volume path and fallback | project `data/README.md` |
 | Pipeline code | notebooks, `src/`, `dbt/`, `jobs/` |
 | Progress, issues, learnings | project `README.md` |
 
@@ -197,8 +205,7 @@ pNNN-topic/
   src/          reusable functions
   tests/        tests
   data/
-    README.md   download link, license, conversion, upload command
-    raw/        full dataset, local only (ignored by Git)
+    README.md   source URL, license, Volume path, manual fallback
     sample/     small samples (never heavy data)
   jobs/         job definition
   evidence/     the few screenshots requested (usually 3)

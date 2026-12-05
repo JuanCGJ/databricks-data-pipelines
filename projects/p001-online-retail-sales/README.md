@@ -18,7 +18,7 @@ Build a first complete medallion pipeline (bronze → silver → gold) on Databr
 
 ```mermaid
 flowchart LR
-    A[online_retail.csv<br/>laptop] -->|upload| B[(UC Volume<br/>p001_bronze.raw_files)]
+    A[UCI Online Retail<br/>online+retail.zip] -->|01_ingestion<br/>download| B[(UC Volume<br/>p001_bronze.raw_files)]
     B -->|01_ingestion<br/>PySpark| C[(bronze<br/>p001_bronze.sales_raw)]
     C -->|02_exploration<br/>Spark SQL| C
     C -->|03_cleaning<br/>PySpark + Spark SQL| D[(silver<br/>p001_silver.sales)]
@@ -39,27 +39,26 @@ Databricks Free Edition (serverless, Unity Catalog, Delta Lake, Lakeflow Jobs, A
 - **Download:** https://archive.ics.uci.edu/static/public/352/online+retail.zip (contains `Online Retail.xlsx`)
 - **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (free to use with attribution).
 - **Columns:** `InvoiceNo`, `StockCode`, `Description`, `Quantity`, `InvoiceDate`, `UnitPrice`, `CustomerID`, `Country`.
-- **In the repo:** never the full file. Download and placement instructions: [`data/README.md`](data/README.md). Only a small sample in `data/sample/`; the full file stays in `data/raw/`, which `.gitignore` excludes.
+- **In the repo:** never the full file. `01_ingestion` downloads it from the source straight into the Volume; details and fallback in [`data/README.md`](data/README.md). Only a small sample in `data/sample/`.
 
 ## How to reproduce
 
-Everything needed to run this project from zero is in the repo, except the dataset (download link below).
+Everything needed to run this project from zero is in the repo. The dataset is not: the pipeline downloads it from the source.
 
 1. **One-time laptop setup:** [docs/setup.md](../../docs/setup.md) (Databricks CLI, GitHub CLI, `.venv` + dbt, Git folder in the workspace).
 2. **Unity Catalog objects:** run [`setup.sql`](setup.sql) in the Databricks SQL Editor (catalog `pipelines`, schemas `p001_bronze/silver/gold`, volume `raw_files`). Idempotent.
-3. **Data:** download, convert and upload the file following [`data/README.md`](data/README.md). It must end up at `/Volumes/pipelines/p001_bronze/raw_files/online_retail.csv`.
-4. **Notebooks** in Databricks, in order: `notebooks/01_ingestion` → `02_exploration` → `03_cleaning`.
-5. **dbt** from PowerShell (venv active), in `projects/p001-online-retail-sales/dbt/`: `dbt run`, then `dbt test`.
-6. **Job:** run `p001_pipeline` from `jobs/` (Lakeflow Jobs).
-7. **Showcase:** open `notebooks/99_showcase` for the summary.
+3. **Notebooks** in Databricks, in order: `notebooks/01_ingestion` (downloads the zip into `/Volumes/pipelines/p001_bronze/raw_files/`, see [`data/README.md`](data/README.md), and loads bronze) → `02_exploration` → `03_cleaning`.
+4. **dbt** from PowerShell (venv active), in `projects/p001-online-retail-sales/dbt/`: `dbt run`, then `dbt test`.
+5. **Job:** run `p001_pipeline` from `jobs/` (Lakeflow Jobs).
+6. **Showcase:** open `notebooks/99_showcase` for the summary.
 
-Steps 4 to 7 are filled in as the project advances.
+Steps 3 to 6 are filled in as the project advances.
 
 ## Steps
 
 | # | Step | Where | Output |
 |---|------|-------|--------|
-| 1 | Ingest (bronze) | 🌐 `notebooks/01_ingestion` (PySpark) | `pipelines.p001_bronze.sales_raw` |
+| 1 | Ingest (extract + load, bronze) | 🌐 `notebooks/01_ingestion` (PySpark) | Source file in the Volume + `pipelines.p001_bronze.sales_raw` |
 | 2 | Explore | 🌐 `notebooks/02_exploration` (Spark SQL) | List of data problems found |
 | 3 | Clean (silver) | 🌐 `notebooks/03_cleaning` (PySpark + Spark SQL) | `pipelines.p001_silver.sales` |
 | 4 | Validate | 💻 `dbt/` tests | Quality rules passing on silver |
@@ -76,9 +75,8 @@ Branches: `p001/00-setup`, `p001/01-ingestion`, `p001/02-exploration`, `p001/03-
   - [x] `.venv` + `dbt-databricks` installed
   - [x] Default SQL warehouse: Serverless Starter
   - [x] Catalog, schemas and volume created ([`setup.sql`](setup.sql))
-  - [ ] Dataset downloaded, converted and uploaded to the volume ([`data/README.md`](data/README.md))
   - [ ] Repo added as a Git folder in the workspace
-- [ ] P001.1 Ingest (bronze)
+- [ ] P001.1 Ingest: download the source into the Volume + load bronze
 - [ ] P001.2 Explore
 - [ ] P001.3 Clean (silver)
 - [ ] P001.4 Validate (dbt tests)
