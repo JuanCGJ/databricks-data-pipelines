@@ -30,6 +30,31 @@ flowchart LR
 
 The job runs three tasks with no manual step: `01_ingestion` (download + bronze) → `03_cleaning` (silver) → `dbt build` (tests on silver, then gold and its tests). `02_exploration` is analysis only and is not in the job.
 
+### Folder structure
+
+Same path on GitHub, on the laptop (`D:\Proyectos\databricks-data-pipelines\projects\p001-online-retail-sales`) and in the Databricks Git folder. Files are added as the steps advance.
+
+```
+p001-online-retail-sales/
+├── README.md              project card, steps, progress, results, learnings
+├── setup.sql              Unity Catalog objects (catalog, schemas, volume), idempotent
+├── notebooks/
+│   ├── 01_ingestion       step 1 · PySpark: download source into the Volume + load bronze
+│   ├── 02_exploration     step 2 · Spark SQL: profile the data (not a job task)
+│   ├── 03_cleaning        step 3 · PySpark + Spark SQL: build silver
+│   └── 99_showcase        final summary, committed with outputs
+├── dbt/                   steps 4-5 · tests on silver + gold models
+│   └── profiles.yml       local connection (ignored by Git)
+├── jobs/
+│   └── p001_pipeline.json step 6 · Lakeflow job exported as code
+├── src/                   reusable Python functions (when needed)
+├── tests/                 pytest for src/ (when needed)
+├── data/
+│   ├── README.md          source URL, license, Volume path, manual fallback
+│   └── sample/            small sample only (never the full dataset)
+└── evidence/              the few screenshots requested (usually 3)
+```
+
 ## Stack
 
 Databricks Free Edition (serverless, Unity Catalog, Delta Lake, Lakeflow Jobs, AI/BI Dashboards) · PySpark · Spark SQL · dbt (`dbt-databricks`, pinned in the root [`requirements.txt`](../../requirements.txt)) · Databricks CLI · Git + GitHub CLI · PowerShell · VS Code.
