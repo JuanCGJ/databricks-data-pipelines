@@ -10,4 +10,4 @@ Every project is hybrid: Databricks web UI + terminal (PowerShell, VS Code). Sam
 
 | Project | Level | Topic | Altered steps | Status |
 |---------|-------|-------|---------------|--------|
-| | | | | |
+| [p001](projects/p001-online-retail-sales/) | Low | Online retail sales | 3 Clean (naturally dirty data) | Set up |
