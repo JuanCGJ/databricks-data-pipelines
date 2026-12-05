@@ -2,7 +2,7 @@
 
 Personal Data Engineering and Analytics Engineering practice on Databricks: end-to-end ETL/ELT pipelines (bronze → silver → gold) with PySpark, Spark SQL, Delta Lake, Unity Catalog, dbt, Lakeflow Jobs, Git/GitHub and BI.
 
-The whole method (flow, levels, structure, conventions and tools) is in **[docs/standard.md](docs/standard.md)**. One-time laptop setup: **[docs/setup.md](docs/setup.md)**. Datasets are not committed: each project's `data/README.md` explains how to download them and where to put them.
+The whole method (flow, levels, structure, conventions and tools) is in **[docs/standard.md](docs/standard.md)**. One-time laptop setup: **[docs/setup.md](docs/setup.md)**. Datasets are not committed: each project's ingestion notebook downloads its data from the original source straight into Databricks (see the project's `data/README.md`).
 
 ## Projects
 

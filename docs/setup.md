@@ -73,3 +73,7 @@ dbt --version                                     # shows dbt-core and the datab
 ## What is never committed
 
 `.venv/`, `profiles.yml`, dbt `target/` and `logs/`, `.env`, `.databrickscfg` and every `data/raw/` folder. All of them are in `.gitignore`.
+
+## Data
+
+Nothing to download on the laptop: each project's `01_ingestion` notebook downloads its data from the source straight into a Databricks Volume. Only if a source is blocked, the project's `data/README.md` gives the manual `databricks fs cp` fallback.

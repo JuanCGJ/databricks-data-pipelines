@@ -1,50 +1,57 @@
 # p001 · Data
 
-The dataset is **not** stored in this repo (size and good practice). Download it from the official source and put it where the pipeline expects it.
+The dataset is **not** stored in this repo, and it does not go through the laptop either. The `01_ingestion` notebook downloads it from the original source straight into a Unity Catalog Volume, like a real extraction job.
 
 ## Source and license
 
 - **Dataset:** Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33
 - **Page:** https://archive.ics.uci.edu/dataset/352/online+retail
-- **Direct download:** https://archive.ics.uci.edu/static/public/352/online+retail.zip
+- **Source URL (used by the pipeline):** https://archive.ics.uci.edu/static/public/352/online+retail.zip
 - **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): free to use with attribution.
+- **Reachable from Free Edition:** yes (serverless got HTTP 200 from `archive.ics.uci.edu`, 2026-12-05).
 
 ## What to expect
 
 | | |
 |---|---|
-| File in the zip | `Online Retail.xlsx` (~23 MB) |
+| Downloaded file | `online+retail.zip` |
+| File inside | `Online Retail.xlsx` (~23 MB) |
 | Rows | 541,909 invoice lines (2010-12-01 to 2011-12-09) |
 | Columns (8) | `InvoiceNo`, `StockCode`, `Description`, `Quantity`, `InvoiceDate`, `UnitPrice`, `CustomerID`, `Country` |
 
-## Steps
-
-1. **Download** the zip from the link above.
-2. **Unzip** it into this folder's `raw/` subfolder:
-   `projects/p001-online-retail-sales/data/raw/Online Retail.xlsx`
-3. **Convert to CSV:** open the file in Excel → *File* → *Save As* → type *CSV UTF-8 (Comma delimited)* → name `online_retail.csv`, same `raw/` folder.
-   - Excel uses the Windows list separator: `,` in English settings, `;` in Spanish or other regional settings. Open the CSV in a text editor and note the delimiter: step 1 (ingestion) needs it.
-4. **Upload to Databricks** (PowerShell, from the repo root, with the Databricks CLI authenticated, see [docs/setup.md](../../../docs/setup.md)):
-   ```powershell
-   databricks fs cp "projects/p001-online-retail-sales/data/raw/online_retail.csv" dbfs:/Volumes/pipelines/p001_bronze/raw_files/
-   databricks fs ls dbfs:/Volumes/pipelines/p001_bronze/raw_files/
-   ```
-   Alternative in the web UI: *Catalog* → `pipelines` → `p001_bronze` → *Volumes* → `raw_files` → *Upload to this volume*.
-   The volume must exist first: run [`../setup.sql`](../setup.sql).
-
-Final location read by the pipeline:
+## Where it lands
 
 ```
-/Volumes/pipelines/p001_bronze/raw_files/online_retail.csv
+/Volumes/pipelines/p001_bronze/raw_files/
+  online+retail.zip       downloaded from the source
+  Online Retail.xlsx      unzipped in the Volume
 ```
 
-## Folders
+The Volume must exist first: run [`../setup.sql`](../setup.sql).
+
+## How extraction works (step P001.1)
+
+The logic lives in `notebooks/01_ingestion` (written in step 1):
+
+1. If the file is not in the Volume yet (or a `force` flag is set), download the zip from the source URL into the Volume.
+2. Unzip it inside the Volume.
+3. Read the `.xlsx` (it is Excel, not CSV: a library such as `openpyxl` is needed) and load it into `pipelines.p001_bronze.sales_raw`.
+
+Running it again does not download the file twice. The Lakeflow job runs the same notebook, so extraction is part of the pipeline.
+
+## Fallback (only if the source is blocked)
+
+If Databricks cannot reach the source (Free Edition limits outbound internet), download the zip on the laptop, upload it and delete the local copy:
+
+```powershell
+databricks fs cp "online+retail.zip" dbfs:/Volumes/pipelines/p001_bronze/raw_files/
+databricks fs ls dbfs:/Volumes/pipelines/p001_bronze/raw_files/
+```
+
+## Folders in the repo
 
 ```
 data/
-  README.md   this file (tracked)
-  raw/        full dataset, local only (ignored by Git)
+  README.md   this file
   sample/     small sample, a few hundred rows (tracked)
 ```
-
-`raw/` is never committed: `.gitignore` excludes every `data/raw/` folder.
