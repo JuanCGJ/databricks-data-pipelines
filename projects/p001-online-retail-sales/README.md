@@ -48,7 +48,8 @@ Do these on the laptop (PowerShell) and in the Databricks web UI. Each one is gu
 - [ ] Install the Databricks CLI and check it: `databricks --version`
 - [ ] Authenticate: `databricks auth login` (creates a profile in `~/.databrickscfg`, outside the repo)
 - [ ] Install the GitHub CLI and authenticate: `gh auth login`
-- [ ] Create a Python virtual environment and install dbt: `pip install dbt-databricks`, then `dbt --version`
+- [ ] In the repo root on `D:`, create the virtual environment: `python -m venv .venv`, activate it (`.\.venv\Scripts\Activate.ps1`) and disable the pip cache: `pip config --site set global.no-cache-dir true`
+- [ ] Install dbt in the venv: `pip install dbt-databricks`, then `dbt --version`. The dbt `profiles.yml` goes in `dbt/` (ignored by Git)
 - [ ] Download the zip, unzip it into `projects/p001-online-retail-sales/data/raw/` and save the sheet as CSV (Excel → *Save As* → *CSV UTF-8*) as `online_retail.csv`. Note which delimiter Excel used (`,` or `;`, it depends on Windows regional settings): you need it in step 1.
 - [ ] In Databricks (Catalog → **+** → *Create a catalog*): create catalog `pipelines`, then schemas `p001_bronze`, `p001_silver`, `p001_gold`
 - [ ] Create a volume `raw_files` in `p001_bronze` and upload `online_retail.csv` to it: `/Volumes/pipelines/p001_bronze/raw_files/online_retail.csv`
@@ -63,7 +64,7 @@ Do these on the laptop (PowerShell) and in the Databricks web UI. Each one is gu
 | 3 | Clean (silver) | 🌐 `notebooks/03_cleaning` (PySpark + Spark SQL) | `pipelines.p001_silver.sales` |
 | 4 | Validate | 💻 `dbt/` tests | Quality rules passing on silver |
 | 5 | Model (gold) | 💻 `dbt/` models | `pipelines.p001_gold.*` tables |
-| 6 | Orchestrate & document | 🌐 Lakeflow Jobs + AI/BI Dashboard, 💻 README + PR | Job `p001_pipeline`, dashboard, evidence |
+| 6 | Orchestrate & document | 🌐 Lakeflow Jobs + AI/BI Dashboard + `notebooks/99_showcase`, 💻 README + PR | Job `p001_pipeline`, dashboard, showcase notebook with outputs, 3 screenshots |
 
 Branches: `p001/00-setup`, `p001/01-ingestion`, `p001/02-exploration`, `p001/03-cleaning`, `p001/04-validation`, `p001/05-modeling`, `p001/06-orchestration`.
 
@@ -76,10 +77,13 @@ Branches: `p001/00-setup`, `p001/01-ingestion`, `p001/02-exploration`, `p001/03-
 - [ ] P001.4 Validate (dbt tests)
 - [ ] P001.5 Model (gold, dbt)
 - [ ] P001.6 Orchestrate & document
+- [ ] Showcase notebook `99_showcase` run and committed with outputs
 
 ## Results
 
-_To be filled in at the end of the project._
+Full summary with tables and charts: [`notebooks/99_showcase`](notebooks/99_showcase.ipynb) _(added at the end of the project)_.
+
+_Key numbers to be filled in at the end of the project._
 
 ## Learnings
 
@@ -95,4 +99,8 @@ _To be filled in as we go._
 
 ## Evidence
 
-Screenshots go in [`evidence/`](evidence/).
+Only the screenshots requested during the project, in [`evidence/`](evidence/):
+
+- `job_run.png`: a successful run of `p001_pipeline` (step 6).
+- `dashboard.png`: the AI/BI Dashboard (step 6).
+- `uc_lineage.png`: Unity Catalog lineage of a gold table (step 6).
