@@ -11,7 +11,7 @@ Ambos usan la misma numeración `pNNN`, los mismos 6 pasos y la arquitectura med
 | Tipo | Cuándo | Dónde se trabaja | Qué suma |
 |------|--------|------------------|----------|
 | **Estándar** | Por defecto ("nuevo proyecto") | Databricks + mi laptop (VS Code, Git, PowerShell) | El [stack fijo](#stack-fijo-todos-los-proyectos); la dificultad sube alterando pasos |
-| **⭐ Estrella** | Cuando digo "hoy hacemos proyecto estrella" | Proyecto real completo desde la laptop | El stack fijo + herramientas locales (ver [abajo](#proyecto-estrella)) |
+| **Producción** | Cuando digo "hoy hacemos proyecto producción" | Proyecto real completo desde la laptop | El stack fijo + herramientas locales (ver [abajo](#proyecto-producción)) |
 
 ## Flujo de trabajo por tipo
 
@@ -25,7 +25,7 @@ En los dos tipos los datos se procesan en Databricks; lo que cambia es desde dó
 5. AI/BI Dashboard con las tablas gold.
 6. Commit, push, PR y merge.
 
-**⭐ Estrella (laptop y terminal)**
+**Producción (laptop y terminal)**
 - VS Code + PowerShell.
 - dbt Core instalado en local (`pip install dbt-databricks`); `dbt run` y `dbt test` contra Databricks.
 - Databricks CLI + Asset Bundles para desplegar.
@@ -35,9 +35,9 @@ En los dos tipos los datos se procesan en Databricks; lo que cambia es desde dó
 
 ## Cómo funciona
 
-1. Digo **"nuevo proyecto"** (estándar) o **"hoy hacemos proyecto estrella"**.
+1. Digo **"nuevo proyecto"** (estándar) o **"hoy hacemos proyecto producción"**.
 2. Recibo una **ficha**:
-   - **Tipo:** estándar o ⭐ estrella.
+   - **Tipo:** Estándar o Producción.
    - **Problema:** la pregunta de negocio a resolver.
    - **Datos:** fuente externa o datos creados por mí.
    - **Nivel:** Bajo, Medio o Alto.
@@ -88,7 +88,7 @@ En los dos tipos los datos se procesan en Databricks; lo que cambia es desde dó
 | 5 Modelar | SCD2, joins complejos |
 | 6 Orquestar | Dependencias, reintentos, fallos |
 
-## Proyecto estrella
+## Proyecto producción
 
 Proyecto completo como en un entorno real, montado desde la laptop. Requiere **Docker Desktop** instalado.
 
@@ -129,7 +129,7 @@ Lista completa para no perderla de vista. Se marca cuando un proyecto la usa de 
 - [ ] pytest
 - [ ] Opcionales: Kafka, Terraform, Power BI
 
-**Proyecto estrella**
+**Proyecto producción**
 - [ ] Docker (Docker Desktop)
 - [ ] Apache Airflow
 
