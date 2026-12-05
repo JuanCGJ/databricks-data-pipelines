@@ -150,7 +150,7 @@ At the close of every step:
 | Option | What it is | Fits this repo? |
 |--------|------------|-----------------|
 | **Ingestion pipeline** | [Lakeflow Connect](https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/): managed connectors for SaaS apps (Salesforce, Workday...) and databases (SQL Server...), plus file uploads. | Not for downloading a file from a public URL, which is our step 1. Limited in Free Edition. Optional extra if a project ever has a supported source. |
-| **ETL pipeline** | [Lakeflow Declarative Pipelines](https://docs.databricks.com/aws/en/dlt/): I *declare* the bronze, silver and gold tables in SQL or Python; Databricks works out the order, runs it, retries, and checks data quality with *expectations*. | Planned extra (Medium level). Databricks-only syntax; Free Edition allows 1 active pipeline per type. |
+| **ETL pipeline** | [Lakeflow Spark Declarative Pipelines](https://docs.databricks.com/aws/en/ldp/) (formerly DLT): I *declare* the bronze, silver and gold tables in SQL or Python; Databricks works out the order, runs it, retries, and checks data quality with *expectations*. | Planned extra (Medium level). Databricks-only syntax; Free Edition allows 1 active pipeline per type. |
 | **Job** | [Lakeflow Jobs](https://docs.databricks.com/aws/en/jobs/): orchestrates notebooks, dbt, SQL and pipelines as tasks with dependencies, schedule, retries and alerts. | ✅ Used in every project, step 6. |
 
 **Why we start with notebooks + dbt + a Job**
