@@ -7,7 +7,7 @@
 # MAGIC
 # MAGIC Flow: download the zip from UCI → Unity Catalog Volume `p001_bronze.raw_files` (only if missing) → bronze Delta table `p001_bronze.sales_raw` with an **explicit schema**.
 # MAGIC
-# MAGIC Cell types: **⚙ complete** (just run it) · **✍ to complete** (fill every `____`, the comment above says what goes there).
+# MAGIC Cell types: **⚙ complete** (just run it) · **✍ to complete** (fill every `____`; the "Complete:" line in each block header says what goes there).
 
 # COMMAND ----------
 
@@ -80,11 +80,11 @@ from pyspark.sql.types import StructType, StructField, StringType  # explicit sc
 
 # 1. Explicit schema = data contract with the source.
 #    Bronze keeps the raw text, so ALL 8 columns are strings; real types are set in silver.
+#    Complete: the Spark type for a text column (an instance of the class imported above).
 bronze_columns = [
     "InvoiceNo", "StockCode", "Description", "Quantity",
     "InvoiceDate", "UnitPrice", "CustomerID", "Country",
 ]
-# TODO: the Spark type for a text column (an instance of the class imported above)
 bronze_schema = StructType([StructField(c, ____, True) for c in bronze_columns])
 
 # 2. Read the Excel file as text (dtype=str) and turn pandas NaN into None, so Spark sees real NULLs
@@ -94,19 +94,19 @@ pdf = pdf.where(pd.notna(pdf), None)
 # 3. Convert to a Spark DataFrame using the explicit schema (no inference)
 df = spark.createDataFrame(pdf, schema=bronze_schema)
 
-# 4. Add lineage metadata columns: when the row was loaded and from which file
+# 4. Add lineage metadata columns: when the row was loaded and from which file.
+#    Complete: the F function that returns the current date and time.
 df = (
     df
-    # TODO: the F function that returns the current date and time
     .withColumn("_ingested_at", F.____())
     .withColumn("_source_file", F.lit(xlsx_path))
 )
 
-# 5. Write the bronze Delta table. Idempotent: every run replaces the table, never duplicates rows
+# 5. Write the bronze Delta table. Idempotent: every run replaces the table, never duplicates rows.
+#    Complete: the save mode that replaces the existing data.
 (
     df.write
     .format("delta")
-    # TODO: the save mode that replaces the existing data
     .mode("____")
     .saveAsTable(bronze_table)
 )
@@ -115,9 +115,9 @@ print(f"Written {bronze_table}")
 # COMMAND ----------
 
 # ✍ Check bronze (PySpark): row count must match the source (541,909 rows)
+# Complete: the DataFrame method that returns the number of rows.
 bronze_df = spark.table(bronze_table)
 
-# TODO: the DataFrame method that returns the number of rows
 row_count = bronze_df.____()
 print(f"Rows in {bronze_table}: {row_count:,} (expected 541,909)")
 
@@ -127,5 +127,5 @@ display(bronze_df.limit(5))
 # COMMAND ----------
 
 # ✍ Check bronze (Spark SQL): same count in SQL. The table name comes from the widget via spark.sql
-# TODO: the SQL aggregate that counts all rows
+# Complete: the SQL aggregate that counts all rows.
 display(spark.sql(f"SELECT ____ AS row_count FROM {bronze_table}"))
