@@ -11,6 +11,7 @@ Single document with the working method. It is adjusted as we go.
 - **Realism first:** every design choice mirrors how a real company runs a production pipeline. If a step would be automated in a company, it is automated here. The UI is for exploring, debugging and monitoring, not for doing the work by hand.
 - **Data never goes through the laptop.** The pipeline extracts it from the source.
 - **The laptop never uses `C:`** beyond the base installs. Everything lives in `D:\Proyectos`.
+- **[Cheat sheet](cheatsheet.md):** PySpark + Spark SQL reference by step, used while filling the notebook blanks.
 
 ## How it works
 
@@ -240,6 +241,7 @@ databricks-data-pipelines/
 ├── docs/
 │   ├── standard.md      the method: flow, rules, conventions (source of truth)
 │   ├── setup.md         one-time laptop and workspace setup
+│   ├── cheatsheet.md    PySpark + Spark SQL reference by step
 │   └── images/          screenshots used by the docs
 └── projects/
     ├── README.md        how projects are organised
