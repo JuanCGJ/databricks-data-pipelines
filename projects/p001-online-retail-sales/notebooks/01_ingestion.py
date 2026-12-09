@@ -104,7 +104,20 @@ display(pdf_look.describe().reset_index())  # numeric summary: min, max, mean, q
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC **What to look for:** `CustomerID` is float only because of nulls; `InvoiceNo` is text (cancellations start with `C`); `Quantity` and `UnitPrice` have negatives and zeros; `InvoiceDate` is a real datetime.
+# MAGIC **Interpretation → schema decision.** pandas infers `Quantity` int64, `InvoiceDate` datetime64, `UnitPrice` and `CustomerID` float64 (CustomerID only because of nulls), and the rest object (text). `InvoiceNo` has a `C` prefix on cancellations, `Description` and `CustomerID` have nulls, and `describe()` shows negative quantities and prices.
+# MAGIC
+# MAGIC | Column | Bronze | Silver (planned) | Reason |
+# MAGIC |---|---|---|---|
+# MAGIC | InvoiceNo | STRING | STRING | `C` prefix marks cancellations, so it is a code, not a number |
+# MAGIC | StockCode | STRING | STRING | mixed codes like `85123A`, `POST` |
+# MAGIC | Description | STRING | STRING | free text, has nulls |
+# MAGIC | Quantity | STRING | INT | whole numbers, negatives on cancellations |
+# MAGIC | InvoiceDate | STRING | TIMESTAMP | date + time of the invoice |
+# MAGIC | UnitPrice | STRING | DECIMAL(10,3) | money: exact decimals, never float |
+# MAGIC | CustomerID | STRING | INT | read as float only because of nulls |
+# MAGIC | Country | STRING | STRING | country names |
+# MAGIC
+# MAGIC Bronze stays all STRING as a faithful copy of the source (a bad value never breaks the load); the typed contract is enforced in silver.
 # MAGIC
 # MAGIC ## 4 — Load: raw file → bronze
 # MAGIC
