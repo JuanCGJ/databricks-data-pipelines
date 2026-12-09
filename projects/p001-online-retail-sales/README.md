@@ -103,7 +103,7 @@ Branches: `p001/00-setup`, `p001/01-ingestion`, `p001/02-exploration`, `p001/03-
   - [x] Default SQL warehouse: Serverless Starter
   - [x] Catalog, schemas and volume created ([`setup.sql`](setup.sql))
   - [x] Repo added as a Git folder in the workspace (`Home/databricks-data-pipelines`, branch `main`)
-- [ ] P001.1 Ingest: download the source into the Volume (idempotent, parameters) + load bronze with `_ingested_at` and `_source_file`
+- [x] P001.1 Ingest: download the source into the Volume (idempotent, parameters), convert the `.xlsx` to CSV once, load bronze with an explicit schema + `_ingested_at` and `_source_file` (541,909 rows)
 - [ ] P001.2 Explore
 - [ ] P001.3 Clean (silver)
 - [ ] P001.4 Validate (dbt tests)
@@ -119,11 +119,18 @@ _Key numbers to be filled in at the end of the project._
 
 ## Learnings
 
-_To be filled in as we go._
+- Download the source inside the pipeline, straight into the Volume, and skip each sub-step when its output already exists (idempotent extraction).
+- Look at the raw source first (first rows, inferred schema, summary), then fix an explicit schema as the data contract.
+- Keep bronze as an all-`STRING` faithful copy and apply real types in silver.
+- Convert a slow single-machine format (Excel) to CSV once, and let Spark read the CSV.
+- Write bronze with `overwrite` so reruns never duplicate rows; record `_ingested_at` and `_source_file` for lineage.
 
 ## Issues & solutions
 
-_Only real issues from this project._
+| Issue | Solution |
+|---|---|
+| Creating the branch in the Databricks Git folder failed with "No Git credential configured". | Linked GitHub in Databricks (Settings → Linked accounts → Git integration) and installed the Databricks GitHub App on this repo. |
+| Reading the `.xlsx` with pandas took ~40 s on every run (Excel is read on one machine). | Converted the `.xlsx` to `online_retail.csv` once inside the Volume (idempotent); Spark reads the CSV with the explicit schema in seconds. |
 
 ## Learning questions
 

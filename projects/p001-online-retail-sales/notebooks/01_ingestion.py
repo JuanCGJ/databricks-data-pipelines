@@ -99,7 +99,10 @@ for name in sorted(os.listdir(volume_path)):
 
 # MAGIC %md
 # MAGIC **Expected:** `online_retail.zip`, `Online Retail.xlsx` and `online_retail.csv` in the Volume.
-# MAGIC
+
+# COMMAND ----------
+
+# MAGIC %md
 # MAGIC ## 3 — Quick look at the source
 # MAGIC
 # MAGIC Before defining the schema, look at the raw CSV: columns, inferred types, nulls and ranges. Letting Spark infer types is fine for a quick look; what we see here decides the explicit schema in section 4.
@@ -131,7 +134,10 @@ display(df_look.summary("count", "min", "max", "mean"))  # count shows non-null 
 # MAGIC | Country | STRING | STRING | country names |
 # MAGIC
 # MAGIC Bronze stays all STRING as a faithful copy of the source (a bad value never breaks the load); the typed contract is enforced in silver.
-# MAGIC
+
+# COMMAND ----------
+
+# MAGIC %md
 # MAGIC ## 4 — Load: raw CSV → bronze
 # MAGIC
 # MAGIC The **explicit schema** is the data contract with the source (decided in section 3): all 8 columns as strings in bronze. Two metadata columns record **when** each row was loaded and **from which file**. Writing with overwrite makes reruns safe: they replace the table, never duplicate rows.
