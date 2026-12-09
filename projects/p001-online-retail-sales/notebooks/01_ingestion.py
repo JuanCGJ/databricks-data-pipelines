@@ -12,8 +12,9 @@
 # MAGIC |---|---|
 # MAGIC | 1 — Setup | Library, imports, parameters, paths |
 # MAGIC | 2 — Extract | Download and unzip the source into the Volume (only if missing) |
-# MAGIC | 3 — Load | Raw file → bronze Delta table with an explicit schema |
-# MAGIC | 4 — Check | Row count in PySpark and Spark SQL |
+# MAGIC | 3 — Quick look | First rows, info and summary of the raw file |
+# MAGIC | 4 — Load | Raw file → bronze Delta table with an explicit schema |
+# MAGIC | 5 — Check | Row count in PySpark and Spark SQL |
 # MAGIC
 # MAGIC Cells: **⚙ complete** (just run it) · **✍ to complete** (fill every `____`; the `Complete:` line in the cell header says what goes there).
 
@@ -87,9 +88,27 @@ for name in sorted(os.listdir(volume_path)):
 # MAGIC %md
 # MAGIC **Expected:** `online_retail.zip` and `Online Retail.xlsx` (about 22 MB) in the Volume.
 # MAGIC
-# MAGIC ## 3 — Load: raw file → bronze
+# MAGIC ## 3 — Quick look at the source
 # MAGIC
-# MAGIC The **explicit schema** is the data contract with the source (decided in `00_source_profiling`). Bronze keeps the raw text, so all 8 columns are strings; real types are applied in silver. Two metadata columns record **when** each row was loaded and **from which file**. Writing with overwrite makes reruns safe: they replace the table, never duplicate rows.
+# MAGIC Before defining the schema, look at the raw file: columns, inferred types, nulls and ranges. What we see here informs the explicit schema in section 4.
+
+# COMMAND ----------
+
+# ⚙ Load the raw file with inferred types (fine for a quick look) and show first rows, info and summary
+pdf_look = pd.read_excel(xlsx_path)
+
+display(pdf_look.head(10))  # first rows
+pdf_look.info()  # columns, inferred types and non-null counts
+display(pdf_look.describe().reset_index())  # numeric summary: min, max, mean, quartiles
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC **What to look for:** `CustomerID` is float only because of nulls; `InvoiceNo` is text (cancellations start with `C`); `Quantity` and `UnitPrice` have negatives and zeros; `InvoiceDate` is a real datetime.
+# MAGIC
+# MAGIC ## 4 — Load: raw file → bronze
+# MAGIC
+# MAGIC The **explicit schema** is the data contract with the source (informed by section 3). Bronze keeps the raw text, so all 8 columns are strings; real types are applied in silver. Two metadata columns record **when** each row was loaded and **from which file**. Writing with overwrite makes reruns safe: they replace the table, never duplicate rows.
 
 # COMMAND ----------
 
@@ -122,7 +141,7 @@ print(f"Written {bronze_table}")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 4 — Check bronze
+# MAGIC ## 5 — Check bronze
 # MAGIC
 # MAGIC Bronze must hold exactly what the source has: **541,909 rows**. The same check in PySpark and in Spark SQL.
 
