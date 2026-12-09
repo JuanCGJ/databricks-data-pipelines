@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 01_ingestion · p001 Online retail sales
 # MAGIC
@@ -143,7 +147,7 @@ display(df_look.summary("count", "min", "max", "mean"))  # count shows non-null 
 # Explicit schema: 8 source columns, all text in bronze
 bronze_columns = ["InvoiceNo", "StockCode", "Description", "Quantity",
                   "InvoiceDate", "UnitPrice", "CustomerID", "Country"]
-bronze_schema = StructType([StructField(c, ____, True) for c in bronze_columns])
+bronze_schema = StructType([StructField(c, StringType(), True) for c in bronze_columns])
 
 # Read the CSV with the explicit schema (no inference) + lineage metadata columns
 df = (
@@ -152,12 +156,12 @@ df = (
     .option("header", True)
     .option("escape", '"')
     .csv(csv_path)
-    .withColumn("_ingested_at", F.____())
+    .withColumn("_ingested_at", F.lit(csv_path))
     .withColumn("_source_file", F.lit(csv_path))
 )
 
 # Write the bronze Delta table (idempotent)
-df.write.format("delta").mode("____").saveAsTable(bronze_table)
+df.write.format("delta").mode("overwrite").saveAsTable(bronze_table)
 print(f"Written {bronze_table}")
 
 # COMMAND ----------
@@ -177,10 +181,10 @@ print(f"Written {bronze_table}")
 bronze_df = spark.table(bronze_table)
 
 # PySpark
-print(f"PySpark rows: {bronze_df.____():,} (expected 541,909)")
+print(f"PySpark rows: {bronze_df.count():,} (expected 541,909)")
 
 # Spark SQL (table name from the widget, so the query runs through spark.sql)
-display(spark.sql(f"SELECT ____ AS row_count FROM {bronze_table}"))
+display(spark.sql(f"SELECT count(*) AS row_count FROM {bronze_table}"))
 
 # A few rows: raw text columns plus the two metadata columns
 display(bronze_df.limit(5))
