@@ -65,13 +65,24 @@ schema = StructType([StructField(c, StringType(), True) for c in columns])
 ### §1.3 Read files with a schema
 | Format | PySpark | Spark SQL |
 |---|---|---|
-| CSV | `spark.read.csv(path, header=True, schema=schema)` | `SELECT * FROM read_files(path, format => 'csv', header => true, schema => 'a STRING, b INT')` |
+| CSV | `spark.read.schema(schema).option("header", True).csv(path)` | `SELECT * FROM read_files(path, format => 'csv', header => true, schema => 'a STRING, b INT')` |
 | JSON | `spark.read.json(path, schema=schema)` | `SELECT * FROM read_files(path, format => 'json', schema => '...')` |
 | Delta table | `spark.table("cat.sch.tbl")` | `SELECT * FROM cat.sch.tbl` |
-| Excel | `pd.read_excel(path, dtype=str)` (pandas, then §1.4) | — (no native Excel reader) |
+| Excel | convert once to CSV: `pd.read_excel(path, dtype=str).to_csv(csv_path, index=False)` (or §1.4) | — (no native Excel reader) |
+
+```python
+# CSV options that matter
+df = (
+    spark.read.schema(schema)
+    .option("header", True)   # first line = column names
+    .option("escape", '"')    # quotes inside text written as "" (pandas, Excel)
+    .csv(path)
+)
+# Quick look only, never in the pipeline: .option("inferSchema", True) instead of .schema(...)
+```
 
 ### §1.4 pandas → Spark
-Turns a pandas DataFrame into a Spark DataFrame. Replace NaN with None first, so Spark stores NULL.
+Small data only (pandas runs on one machine). Turns a pandas DataFrame into a Spark DataFrame. Replace NaN with None first, so Spark stores NULL.
 ```python
 pdf = pdf.where(pd.notna(pdf), None)
 df = spark.createDataFrame(pdf, schema=schema)

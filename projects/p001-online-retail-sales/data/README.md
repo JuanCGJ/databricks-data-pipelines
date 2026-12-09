@@ -23,8 +23,9 @@ The dataset is **not** stored in this repo, and it does not go through the lapto
 
 ```
 /Volumes/pipelines/p001_bronze/raw_files/
-  online+retail.zip       downloaded from the source
+  online_retail.zip       downloaded from the source
   Online Retail.xlsx      unzipped in the Volume
+  online_retail.csv       converted once from the .xlsx (all columns as text)
 ```
 
 The Volume must exist first: run [`../setup.sql`](../setup.sql).
@@ -35,11 +36,12 @@ The logic lives in `notebooks/01_ingestion` (written in step 1):
 
 1. If the file is not in the Volume yet (or a `force` flag is set), download the zip from the source URL into the Volume.
 2. Unzip it inside the Volume.
-3. Read the `.xlsx` (it is Excel, not CSV: a library such as `openpyxl` is needed; in the job it is declared in the task's serverless environment) with every column as string, add `_ingested_at` and `_source_file`, and **overwrite** `pipelines.p001_bronze.sales_raw`.
+3. Convert the `.xlsx` to `online_retail.csv` **once**, inside the Volume (pandas + `openpyxl`, every column as text, UTF-8; in the job `openpyxl` is declared in the task's serverless environment). Reading Excel is slow and single-machine (~40 s); after this, Spark reads the CSV in seconds.
+4. Read the CSV with Spark and an **explicit schema** (all columns `STRING`), add `_ingested_at` and `_source_file`, and **overwrite** `pipelines.p001_bronze.sales_raw`.
 
 Parameters (notebook widgets, passed by the job): `catalog` (default `pipelines`), `source_url` (the URL above) and `force` (default `false`). No path is hard-coded twice.
 
-Running it again does not download the file twice and does not duplicate rows (overwrite). The Lakeflow job runs the same notebook as its first task, with retries, so extraction is part of the pipeline.
+Running it again does not download or convert the file twice and does not duplicate rows (overwrite). The Lakeflow job runs the same notebook as its first task, with retries, so extraction is part of the pipeline.
 
 ## Fallback (only if the source is blocked)
 
