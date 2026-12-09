@@ -17,6 +17,7 @@ databricks-data-pipelines/
 ├── docs/
 │   ├── standard.md      the method: flow, rules, conventions (source of truth)
 │   ├── setup.md         one-time laptop and workspace setup
+│   ├── cheatsheet.md    PySpark + Spark SQL reference by step
 │   └── images/          screenshots used by the docs
 └── projects/
     ├── README.md        how projects are organised
