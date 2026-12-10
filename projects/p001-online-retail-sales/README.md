@@ -1,18 +1,43 @@
 # p001 · Online retail sales
 
-## Project card
+## Business context
+
+### Problem
+
+A UK online gift shop (mostly wholesale customers) wants to know how much it **really** sells. Today the raw invoice lines mix sales with cancellations, returns, postage, fees and accounting adjustments, so any total taken straight from them is wrong. The sales team needs reliable net revenue by month, by country and by product.
+
+### Business questions
+
+| # | Question | Answered by |
+|---|---|---|
+| Q1 | How do sales evolve month by month, and is there seasonality? | `p001_gold.monthly_sales` |
+| Q2 | Which countries generate the most revenue outside the UK? | `p001_gold.sales_by_country` |
+| Q3 | Which products sell the most, and which get cancelled or returned the most? | `p001_gold.top_products` |
+
+### Dataset
+
+[Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail), UCI Machine Learning Repository (Chen, D., 2015, [doi:10.24432/C5BW33](https://doi.org/10.24432/C5BW33)). License [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). One `.xlsx` file (~23 MB) inside [`online+retail.zip`](https://archive.ics.uci.edu/static/public/352/online+retail.zip); never stored in the repo (`01_ingestion` downloads it into the Volume, details in [`data/README.md`](data/README.md)).
+
+**One row = one product line of an invoice.** 541,909 rows, 2010-12-01 to 2011-12-09.
+
+| Column | Meaning |
+|---|---|
+| `InvoiceNo` | Invoice number, 6 digits. A `C` in front marks a cancellation. |
+| `StockCode` | Product code, 5 digits plus an optional variant letter. Other codes (`POST`, `M`, `BANK CHARGES`...) are not products. |
+| `Description` | Product name. |
+| `Quantity` | Units on the line. Negative on cancellations. |
+| `InvoiceDate` | Date and time of the invoice. |
+| `UnitPrice` | Price per unit, in pounds sterling (£). |
+| `CustomerID` | 5-digit customer number. Missing on some lines. |
+| `Country` | Country where the customer lives. |
+
+### Scope
 
 | | |
 |---|---|
-| **Problem** | A UK online gift shop wants to know how much it really sells: net revenue by month, by country and by product, without cancellations, returns or non-product lines (postage, fees, adjustments) inflating the numbers. |
-| **Data** | [Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail) (UCI Machine Learning Repository): 541,909 invoice lines from 2010-12-01 to 2011-12-09, 8 columns, one file (~23 MB as `.xlsx`). License CC BY 4.0. |
 | **Level** | Low |
 | **Altered steps** | Step 3 Clean: the data is naturally dirty (cancelled invoices, negative quantities and prices, missing customer IDs and descriptions, exact duplicate lines, non-product stock codes). Extra: one-time setup of the Databricks CLI, dbt and GitHub CLI. |
-| **Result** | Gold tables `pipelines.p001_gold.monthly_sales`, `sales_by_country` and `top_products`, built by dbt with tests; job `p001_pipeline`; one AI/BI Dashboard with revenue trends. |
-
-## Objective
-
-Build a first complete medallion pipeline (bronze → silver → gold) on Databricks Free Edition that turns raw invoice lines into reliable sales tables, and set up the local tools (Databricks CLI, dbt, GitHub CLI) used in every later project.
+| **Result** | The three gold tables above, built by dbt with tests; job `p001_pipeline`; one AI/BI Dashboard that answers Q1–Q3. |
 
 ## Architecture
 
@@ -36,7 +61,7 @@ Same path on GitHub, on the laptop (`D:\Proyectos\databricks-data-pipelines\proj
 
 ```
 p001-online-retail-sales/
-├── README.md              project card, steps, progress, results, learnings
+├── README.md              business context, steps, progress, results, learnings
 ├── setup.sql              Unity Catalog objects (catalog, schemas, volume), idempotent
 ├── notebooks/
 │   ├── 01_ingestion       step 1 · PySpark: download source into the Volume + load bronze
@@ -58,15 +83,6 @@ p001-online-retail-sales/
 ## Stack
 
 Databricks Free Edition (serverless, Unity Catalog, Delta Lake, Lakeflow Jobs, AI/BI Dashboards) · PySpark · Spark SQL · dbt (`dbt-databricks`, pinned in the root [`requirements.txt`](../../requirements.txt)) · Databricks CLI · Git + GitHub CLI · PowerShell · VS Code.
-
-## Data
-
-- **Source:** Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33
-- **Page:** https://archive.ics.uci.edu/dataset/352/online+retail
-- **Download:** https://archive.ics.uci.edu/static/public/352/online+retail.zip (contains `Online Retail.xlsx`)
-- **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (free to use with attribution).
-- **Columns:** `InvoiceNo`, `StockCode`, `Description`, `Quantity`, `InvoiceDate`, `UnitPrice`, `CustomerID`, `Country`.
-- **In the repo:** never the full file. `01_ingestion` downloads it from the source straight into the Volume; details and fallback in [`data/README.md`](data/README.md). Only a small sample in `data/sample/`.
 
 ## How to reproduce
 
@@ -104,7 +120,7 @@ Branches: `p001/00-setup`, `p001/01-ingestion`, `p001/02-exploration`, `p001/03-
   - [x] Catalog, schemas and volume created ([`setup.sql`](setup.sql))
   - [x] Repo added as a Git folder in the workspace (`Home/databricks-data-pipelines`, branch `main`)
 - [x] P001.1 Ingest: download the source into the Volume (idempotent, parameters), convert the `.xlsx` to CSV once, load bronze with an explicit schema + `_ingested_at` and `_source_file` (541,909 rows)
-- [ ] P001.2 Explore
+- [x] P001.2 Explore: profile bronze (Spark SQL + PySpark) and count 12 data issues in one findings table, each with its silver rule; business context (problem, Q1–Q3, dataset) added first
 - [ ] P001.3 Clean (silver)
 - [ ] P001.4 Validate (dbt tests)
 - [ ] P001.5 Model (gold, dbt)
@@ -124,6 +140,11 @@ _Key numbers to be filled in at the end of the project._
 - Keep bronze as an all-`STRING` faithful copy and apply real types in silver.
 - Convert a slow single-machine format (Excel) to CSV once, and let Spark read the CSV.
 - Write bronze with `overwrite` so reruns never duplicate rows; record `_ingested_at` and `_source_file` for lineage.
+- Write the business problem and questions before touching data; every check and table must serve one of them.
+- Profile text columns with `try_cast` / `try_to_timestamp` before typing them: the NULLs show how many values would break.
+- Use `LIKE` for simple prefixes and `RLIKE` for exact formats (`^[0-9]{6}$`).
+- Count duplicates over the full row with `SELECT DISTINCT`, not `COUNT(DISTINCT a, b)`, which skips rows with NULLs.
+- Summarize all findings in one query (`stack`) and turn each one into a silver rule: drop, flag or fix.
 
 ## Issues & solutions
 
@@ -131,6 +152,8 @@ _Key numbers to be filled in at the end of the project._
 |---|---|
 | Creating the branch in the Databricks Git folder failed with "No Git credential configured". | Linked GitHub in Databricks (Settings → Linked accounts → Git integration) and installed the Databricks GitHub App on this repo. |
 | Reading the `.xlsx` with pandas took ~40 s on every run (Excel is read on one machine). | Converted the `.xlsx` to `online_retail.csv` once inside the Volume (idempotent); Spark reads the CSV with the explicit schema in seconds. |
+| `_ingested_at` held the file path (`F.lit(csv_path)` instead of `F.current_timestamp()`); found while preparing P001.2. After the fix, the rerun failed with `DELTA_FAILED_TO_MERGE_FIELDS` (the table had the column as STRING, the new run wrote TIMESTAMP). | Used `F.current_timestamp()` and added `.option("overwriteSchema", "true")` to the bronze write: a full reload replaces the table schema too. |
+| The invoice-pattern check put cancellations under "other": the blank used `=` with `'C%'`, which compares the literal text. | Used `LIKE 'C%'`: `%` is a wildcard only with `LIKE`. |
 
 ## Learning questions
 

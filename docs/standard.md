@@ -16,13 +16,12 @@ Single document with the working method. It is adjusted as we go.
 ## How it works
 
 1. I say **"new project"**.
-2. I get a **project card**:
-   - **Problem:** the business question to answer.
-   - **Data:** external source or data I create.
-   - **Level:** Low, Medium or High.
-   - **Altered steps:** which steps get broken and how (see [table](#how-difficulty-is-altered)).
-   - **Result:** which gold tables and which dashboard exist at the end.
-3. I approve the card.
+2. I get the project's **business context**, the first section of its README (written before any Volume or table exists; everything else starts from it):
+   - **Problem:** who needs what, and why the raw data cannot answer it yet.
+   - **Business questions:** 2 to 4 questions, each mapped to the gold table that answers it.
+   - **Dataset:** source, license, what one row is, date range, size, and a short dictionary of the columns.
+   - **Scope:** Level (Low, Medium or High), Altered steps (which steps get broken and how, see [table](#how-difficulty-is-altered)), Result (gold tables and dashboard at the end).
+3. I approve it. Step 0 (`P001.0`) commits it to the project README before any setup.
 4. I complete the 6 steps of the base flow.
 5. I close the project: the guide drafts the `99_showcase` notebook, I run it once and commit it with outputs; full README, the few screenshots requested, PR to `main`.
 
@@ -257,7 +256,7 @@ Projects use 3 digits: `p001`, `p002`, ... Progress is referenced as `P001.4` (p
 
 ```
 pNNN-topic/
-├── README.md              project card, steps, progress, results, learnings
+├── README.md              business context, steps, progress, results, learnings
 ├── setup.sql              Unity Catalog objects (catalog, schemas, volume), idempotent
 ├── notebooks/
 │   ├── 01_ingestion       step 1 · PySpark: download source into the Volume + load bronze
@@ -280,18 +279,17 @@ Notebook numbers follow the 6-step flow (`01` = step 1 Ingest, `02` = step 2 Exp
 
 Project `README.md` sections, in this order:
 
-1. Objective
+1. Business context (problem, business questions → gold tables, dataset with column dictionary, scope)
 2. Architecture (diagram)
 3. Stack
-4. Data (source and license)
-5. How to reproduce
-6. Steps
-7. Progress (checklist)
-8. Results
-9. Learnings
-10. Issues & solutions
-11. Learning questions
-12. Evidence
+4. How to reproduce
+5. Steps
+6. Progress (checklist)
+7. Results (answers to the business questions)
+8. Learnings
+9. Issues & solutions
+10. Learning questions
+11. Evidence
 
 The README links to the `99_showcase` notebook (from Results).
 

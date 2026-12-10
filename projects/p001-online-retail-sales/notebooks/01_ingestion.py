@@ -162,12 +162,13 @@ df = (
     .option("header", True)
     .option("escape", '"')
     .csv(csv_path)
-    .withColumn("_ingested_at", F.lit(csv_path))
+    .withColumn("_ingested_at", F.current_timestamp())
     .withColumn("_source_file", F.lit(csv_path))
 )
 
-# Write the bronze Delta table (idempotent)
-df.write.format("delta").mode("overwrite").saveAsTable(bronze_table)
+# Write the bronze Delta table (idempotent). overwriteSchema: bronze is a full reload, so the table
+# takes the schema of this run (overwrite alone keeps the old column types and fails if one changed)
+df.write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(bronze_table)
 print(f"Written {bronze_table}")
 
 # COMMAND ----------
