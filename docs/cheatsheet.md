@@ -101,6 +101,9 @@ Record when and from where each row was loaded.
 |---|---|
 | `df.write.format("delta").mode("overwrite").saveAsTable(tbl)` | `CREATE OR REPLACE TABLE tbl AS SELECT ...` |
 | `df.write.mode("append").saveAsTable(tbl)` | `INSERT INTO tbl SELECT ...` |
+| `df.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(tbl)` | `CREATE OR REPLACE TABLE tbl AS SELECT ...` (always replaces the schema) |
+
+A column changed type? `overwrite` alone fails with `DELTA_FAILED_TO_MERGE_FIELDS`; add `overwriteSchema` on full reloads.
 
 ---
 
