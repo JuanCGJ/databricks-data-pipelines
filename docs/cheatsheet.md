@@ -145,6 +145,48 @@ Needed when the table name comes from a widget.
 display(spark.sql(f"SELECT COUNT(*) AS row_count FROM {bronze_table}"))
 ```
 
+### §2.8 Temp view (query a DataFrame from SQL cells)
+Session-only name for a DataFrame or table; copies no data. Lets `%sql` cells use a short name when the table name comes from a widget.
+| PySpark | Spark SQL |
+|---|---|
+| `df.createOrReplaceTempView("sales_raw")` | `CREATE OR REPLACE TEMP VIEW sales_raw AS SELECT * FROM tbl` |
+
+### §2.9 Count rows that meet a condition
+| PySpark | Spark SQL |
+|---|---|
+| `F.sum(F.col("x").isNull().cast("int"))` | `COUNT_IF(x IS NULL)` |
+| `F.count_if(F.col("Quantity") < 0)` | `COUNT_IF(Quantity < 0)` |
+
+### §2.10 Text patterns
+`LIKE` uses `%` (any text) and `_` (one character); `RLIKE` uses a regular expression.
+| PySpark | Spark SQL | Matches |
+|---|---|---|
+| `F.col("InvoiceNo").like("C%")` | `InvoiceNo LIKE 'C%'` | starts with C |
+| `F.col("InvoiceNo").rlike("^[0-9]{6}$")` | `InvoiceNo RLIKE '^[0-9]{6}$'` | exactly 6 digits |
+| `F.col("StockCode").rlike("^[0-9]{5}[A-Za-z]*$")` | `StockCode RLIKE '^[0-9]{5}[A-Za-z]*$'` | 5 digits + optional letters |
+| `F.trim(c) != c` | `trim(c) <> c` | spaces at the start or the end |
+
+### §2.11 Safe conversion of text (profile before typing)
+`try_` functions return NULL instead of failing, so counting the NULLs shows how many values would break a type.
+| PySpark | Spark SQL |
+|---|---|
+| `F.col("Quantity").try_cast("int")` | `try_cast(Quantity AS INT)` |
+| `F.try_to_timestamp("InvoiceDate", F.lit("yyyy-MM-dd HH:mm:ss"))` | `try_to_timestamp(InvoiceDate, 'yyyy-MM-dd HH:mm:ss')` |
+
+### §2.12 Exact duplicates
+| PySpark | Spark SQL |
+|---|---|
+| `df.count() - df.dropDuplicates(cols).count()` | `SELECT cols, COUNT(*) FROM tbl GROUP BY ALL HAVING COUNT(*) > 1` |
+
+`COUNT(DISTINCT a, b)` skips rows where any column is NULL; to count distinct full rows use `SELECT COUNT(*) FROM (SELECT DISTINCT a, b FROM tbl)`.
+
+### §2.13 Many counts as rows (findings table)
+Compute all counts in one pass, then turn the columns into rows.
+```sql
+SELECT stack(2, 'nulls', c1, 'negatives', c2) AS (issue, affected_rows)
+FROM (SELECT COUNT_IF(x IS NULL) AS c1, COUNT_IF(x < 0) AS c2 FROM tbl)
+```
+
 ---
 
 ## 3 — Clean (silver)
