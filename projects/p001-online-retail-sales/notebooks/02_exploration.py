@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 02_exploration · p001 Online retail sales
 # MAGIC
@@ -88,7 +92,7 @@ print(f"bronze_table={bronze_table}\nsource_columns={source_columns}")
 #   2. the type to cast true/false into, so that sum() counts the trues
 
 nulls_df = df.select([
-    F.sum(F.col(c).____().cast("____")).alias(c)
+    F.sum(F.col(c).isNull().cast("int")).alias(c)
     for c in source_columns
 ])
 display(nulls_df)
@@ -114,7 +118,7 @@ display(nulls_df)
 # MAGIC SELECT
 # MAGIC   CASE
 # MAGIC     WHEN InvoiceNo RLIKE '^[0-9]{6}$' THEN 'normal (6 digits)'
-# MAGIC     WHEN InvoiceNo ____ 'C%'           THEN 'cancellation (C prefix)'
+# MAGIC     WHEN InvoiceNo LIKE 'C%'         THEN 'cancellation (C prefix)'
 # MAGIC     ELSE 'other'
 # MAGIC   END                         AS invoice_type,
 # MAGIC   COUNT(*)                    AS row_count,
@@ -177,7 +181,7 @@ display(nulls_df)
 #   2. the comparison operator that is true when two values are different
 
 desc_df = df.filter(F.col("Description").isNotNull())
-padded_df = desc_df.filter(F.____(F.col("Description")) ____ F.col("Description"))
+padded_df = desc_df.filter(F.trim(F.col("Description")) != F.col("Description"))
 
 print(f"Descriptions with extra spaces: {padded_df.count():,} of {desc_df.count():,} rows")
 display(padded_df.select("StockCode", F.concat(F.lit("["), "Description", F.lit("]")).alias("description_in_brackets")).limit(10))
@@ -218,8 +222,8 @@ display(padded_df.select("StockCode", F.concat(F.lit("["), "Description", F.lit(
 # MAGIC WITH typed AS (
 # MAGIC   SELECT
 # MAGIC     InvoiceNo,
-# MAGIC     ____(Quantity  AS INT)           AS quantity,
-# MAGIC     ____(UnitPrice AS DECIMAL(10,3)) AS unit_price
+# MAGIC     try_cast(Quantity  AS INT)           AS quantity,
+# MAGIC     try_cast(UnitPrice AS DECIMAL(10,3)) AS unit_price
 # MAGIC   FROM sales_raw
 # MAGIC )
 # MAGIC SELECT
@@ -312,7 +316,7 @@ display(padded_df.select("StockCode", F.concat(F.lit("["), "Description", F.lit(
 #   1. the DataFrame method that keeps one row per distinct combination of the given columns
 
 total_rows = df.count()
-distinct_rows = df.____(source_columns).count()
+distinct_rows = df.dropDuplicates(source_columns).count()
 
 print(f"Total rows:      {total_rows:,}")
 print(f"Distinct rows:   {distinct_rows:,}")
