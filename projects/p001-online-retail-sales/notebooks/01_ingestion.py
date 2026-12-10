@@ -162,7 +162,7 @@ df = (
     .option("header", True)
     .option("escape", '"')
     .csv(csv_path)
-    .withColumn("_ingested_at", F.lit(csv_path))
+    .withColumn("_ingested_at", F.current_timestamp())
     .withColumn("_source_file", F.lit(csv_path))
 )
 
