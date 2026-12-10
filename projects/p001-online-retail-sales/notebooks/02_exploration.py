@@ -8,6 +8,14 @@
 # MAGIC p001_bronze.sales_raw ──profile (Spark SQL + PySpark)──▶ findings table ──▶ rules for 03_cleaning (silver)
 # MAGIC ```
 # MAGIC
+# MAGIC **Why we explore.** Gold must answer three business questions. Each check below protects at least one of them: a problem we miss here becomes a wrong number in a chart.
+# MAGIC
+# MAGIC | Business question (gold table) | Checks that protect it |
+# MAGIC |---|---|
+# MAGIC | Q1 Sales month by month, seasonality (`monthly_sales`) | Cancellations and adjustments (would inflate or cut revenue), negative quantities and zero prices, duplicates (double counting), dates that parse and the period covered (partial last month) |
+# MAGIC | Q2 Revenue by country outside the UK (`sales_by_country`) | Odd country names (`Unspecified`, `EIRE`), missing CustomerID (counts for revenue, not for customers), cancellations and duplicates |
+# MAGIC | Q3 Best-selling and most-cancelled products (`top_products`) | Non-product stock codes (postage and fees would top the ranking), descriptions with extra spaces or several names per code, cancellations (needed for the "most returned" side) |
+# MAGIC
 # MAGIC | Section | What it does |
 # MAGIC |---|---|
 # MAGIC | 1 — Setup | Imports, parameter, temp view over bronze |

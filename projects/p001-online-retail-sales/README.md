@@ -14,6 +14,12 @@
 
 Build a first complete medallion pipeline (bronze → silver → gold) on Databricks Free Edition that turns raw invoice lines into reliable sales tables, and set up the local tools (Databricks CLI, dbt, GitHub CLI) used in every later project.
 
+**Business questions.** A UK online gift retailer's sales team needs three answers, one gold table each:
+
+1. How do sales evolve month by month, and is there seasonality? → `p001_gold.monthly_sales`
+2. Which countries generate the most revenue outside the UK? → `p001_gold.sales_by_country`
+3. Which products sell the most, and which get cancelled or returned the most? → `p001_gold.top_products`
+
 ## Architecture
 
 ```mermaid
