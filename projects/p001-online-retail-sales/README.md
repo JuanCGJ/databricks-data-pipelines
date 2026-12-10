@@ -120,7 +120,7 @@ Branches: `p001/00-setup`, `p001/01-ingestion`, `p001/02-exploration`, `p001/03-
   - [x] Catalog, schemas and volume created ([`setup.sql`](setup.sql))
   - [x] Repo added as a Git folder in the workspace (`Home/databricks-data-pipelines`, branch `main`)
 - [x] P001.1 Ingest: download the source into the Volume (idempotent, parameters), convert the `.xlsx` to CSV once, load bronze with an explicit schema + `_ingested_at` and `_source_file` (541,909 rows)
-- [ ] P001.2 Explore
+- [x] P001.2 Explore: profile bronze (Spark SQL + PySpark) and count 12 data issues in one findings table, each with its silver rule; business context (problem, Q1–Q3, dataset) added first
 - [ ] P001.3 Clean (silver)
 - [ ] P001.4 Validate (dbt tests)
 - [ ] P001.5 Model (gold, dbt)
@@ -140,6 +140,11 @@ _Key numbers to be filled in at the end of the project._
 - Keep bronze as an all-`STRING` faithful copy and apply real types in silver.
 - Convert a slow single-machine format (Excel) to CSV once, and let Spark read the CSV.
 - Write bronze with `overwrite` so reruns never duplicate rows; record `_ingested_at` and `_source_file` for lineage.
+- Write the business problem and questions before touching data; every check and table must serve one of them.
+- Profile text columns with `try_cast` / `try_to_timestamp` before typing them: the NULLs show how many values would break.
+- Use `LIKE` for simple prefixes and `RLIKE` for exact formats (`^[0-9]{6}$`).
+- Count duplicates over the full row with `SELECT DISTINCT`, not `COUNT(DISTINCT a, b)`, which skips rows with NULLs.
+- Summarize all findings in one query (`stack`) and turn each one into a silver rule: drop, flag or fix.
 
 ## Issues & solutions
 
@@ -148,6 +153,7 @@ _Key numbers to be filled in at the end of the project._
 | Creating the branch in the Databricks Git folder failed with "No Git credential configured". | Linked GitHub in Databricks (Settings → Linked accounts → Git integration) and installed the Databricks GitHub App on this repo. |
 | Reading the `.xlsx` with pandas took ~40 s on every run (Excel is read on one machine). | Converted the `.xlsx` to `online_retail.csv` once inside the Volume (idempotent); Spark reads the CSV with the explicit schema in seconds. |
 | `_ingested_at` held the file path (`F.lit(csv_path)` instead of `F.current_timestamp()`); found while preparing P001.2. After the fix, the rerun failed with `DELTA_FAILED_TO_MERGE_FIELDS` (the table had the column as STRING, the new run wrote TIMESTAMP). | Used `F.current_timestamp()` and added `.option("overwriteSchema", "true")` to the bronze write: a full reload replaces the table schema too. |
+| The invoice-pattern check put cancellations under "other": the blank used `=` with `'C%'`, which compares the literal text. | Used `LIKE 'C%'`: `%` is a wildcard only with `LIKE`. |
 
 ## Learning questions
 
