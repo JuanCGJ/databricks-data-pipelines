@@ -18,9 +18,9 @@
 # MAGIC | 2 — Types | snake_case names, real types, trimmed text (PySpark) |
 # MAGIC | 3 — Filters + flags | Drop non-sales, flag cancellations and non-products (Spark SQL) |
 # MAGIC | 4 — Write | Remove duplicates, write silver (PySpark) |
-# MAGIC | 5 — Check | Row counts in PySpark and Spark SQL |
+# MAGIC | 5 — Check | Counts in PySpark and Spark SQL |
 # MAGIC
-# MAGIC Cells: **⚙ complete** (just run it) · **✍ to complete** (fill every `____`; the `Complete:` line in the cell header says what goes there).
+# MAGIC Cells: **⚙ complete** (just run it) · **✍ to write** (replace every `____` with code; the cell header says what the code must do and where to look in `docs/cheatsheet.md`).
 
 # COMMAND ----------
 
@@ -49,28 +49,121 @@ print(f"{bronze_table} → {silver_table}")
 
 # COMMAND ----------
 
-# ✍ Read bronze, rename to snake_case and cast to the real types.
-# Complete:
-#   1. the F function that removes leading and trailing spaces
-#   2. the F function that turns text into a timestamp, given a format
-#   3. the SQL type for money (exact decimals, 10 digits, 3 after the point)
+# ✍ Read bronze and build one select that renames every column to snake_case and gives it its silver type.
+# Write one line per ____ (the first line is the pattern), in this order:
+#   StockCode   → stock_code    text, as is
+#   Description → description   text, without spaces at the start and the end
+#   Quantity    → quantity      int
+#   InvoiceDate → invoice_date  timestamp, format "yyyy-MM-dd HH:mm:ss"
+#   UnitPrice   → unit_price    decimal(10,3) (money: exact decimals, never float)
+#   CustomerID  → customer_id   int
+#   Country     → country       text, as is
+# Cheat sheet: §3.1 (rename + cast), §3.2 (trim, parse timestamp)
 
 df_typed = spark.table(bronze_table).select(
     F.col("InvoiceNo").alias("invoice_no"),
-    F.col("StockCode").alias("stock_code"),
-    F.____("Description").alias("description"),
-    F.col("Quantity").cast("int").alias("quantity"),
-    F.____("InvoiceDate", "yyyy-MM-dd HH:mm:ss").alias("invoice_date"),
-    F.col("UnitPrice").cast("____").alias("unit_price"),
-    F.col("CustomerID").cast("int").alias("customer_id"),
-    F.col("Country").alias("country"),
+    ____,
+    ____,
+    ____,
+    ____,
+    ____,
+    ____,
+    ____,
     F.col("_ingested_at"),  # keep lineage: when the row reached bronze
 )
 
+df_typed.createOrReplaceTempView("sales_typed")  # name for the SQL cell in section 3
 df_typed.printSchema()
-display(df_typed.limit(5))
 
 # COMMAND ----------
 
 # MAGIC %md
 # MAGIC **Expected:** `quantity` and `customer_id` int, `invoice_date` timestamp, `unit_price` decimal(10,3), the rest string. No error means every value matched its type.
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 3 — Filters + flags
+# MAGIC
+# MAGIC The rules from `02_exploration` section 10, in Spark SQL. Silver **flags** rows that are still useful (cancellations for net revenue, non-products for totals) and **drops** rows that are not sales.
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC -- ✍ Keep only real sales and cancellations, and add two flag columns. Write each ____ as one SQL expression:
+# MAGIC --   1. is_cancelled: TRUE when the invoice number starts with C
+# MAGIC --   2. is_product:   TRUE when the stock code is 5 digits followed by optional letters (the pattern from step 2)
+# MAGIC --   3. WHERE: three rules joined with AND, each written as what to KEEP:
+# MAGIC --        drop adjustment invoices (start with A)
+# MAGIC --        drop negative quantities that are NOT cancellations
+# MAGIC --        drop unit price zero
+# MAGIC -- Cheat sheet: §2.10 (LIKE / RLIKE patterns), §3.3 (flag columns), §3.4 (drop rows with several rules)
+# MAGIC CREATE OR REPLACE TEMP VIEW sales_filtered AS
+# MAGIC SELECT *,
+# MAGIC   ____ AS is_cancelled,
+# MAGIC   ____ AS is_product
+# MAGIC FROM sales_typed
+# MAGIC WHERE ____
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC **Expected:** `OK`. The view holds no data yet: Spark runs the query when section 4 writes it.
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 4 — Write silver
+# MAGIC
+# MAGIC Back to PySpark: remove exact duplicates (same 8 source values) and write the Delta table. Overwrite makes reruns safe.
+
+# COMMAND ----------
+
+# ✍ Remove duplicates and write the silver table. Write each ____ as one line:
+#   1. df_silver: read the view sales_filtered as a DataFrame, then drop duplicates on data_columns
+#   2. write df_silver to silver_table: overwrite mode, option overwriteSchema "true", saveAsTable
+# Cheat sheet: §3.5 (SQL view → DataFrame), §3.6 (duplicates), §3.7 (write)
+
+data_columns = ["invoice_no", "stock_code", "description", "quantity",
+                "invoice_date", "unit_price", "customer_id", "country"]
+
+df_silver = ____
+____
+print(f"Written {silver_table}")
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 5 — Check silver
+# MAGIC
+# MAGIC Bronze has **541,909** rows. Silver should be a bit smaller: roughly 2,500 non-sales and 5,000 duplicates gone.
+
+# COMMAND ----------
+
+# ✍ PySpark: compare row counts. Write each ____ as one expression:
+#   1. bronze_rows: number of rows in bronze_table
+#   2. silver_rows: number of rows in silver_table
+# Cheat sheet: §3.9 (counts)
+
+bronze_rows = ____
+silver_rows = ____
+print(f"bronze {bronze_rows:,} → silver {silver_rows:,} ({bronze_rows - silver_rows:,} rows removed)")
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC -- ✍ Spark SQL: one row of checks on silver. Replace ____ with a SELECT list of these 5 columns:
+# MAGIC --   total_rows        all rows
+# MAGIC --   cancelled_rows    rows flagged as cancelled
+# MAGIC --   non_product_rows  rows NOT flagged as product
+# MAGIC --   bad_price_rows    rows with unit_price <= 0 (must be 0)
+# MAGIC --   adjust_rows       rows whose invoice_no starts with A (must be 0)
+# MAGIC -- Cheat sheet: §2.9 (COUNT_IF), §3.8 (table name from the widget), §3.9 (counts)
+# MAGIC SELECT
+# MAGIC   ____
+# MAGIC FROM IDENTIFIER(:catalog || '.p001_silver.sales')
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC **What to look for:** `bad_price_rows` and `adjust_rows` are **0**. `cancelled_rows` and `non_product_rows` are a bit below the step 2 findings table (rows 1 and 3), because duplicates are gone.
