@@ -193,7 +193,72 @@ FROM (SELECT COUNT_IF(x IS NULL) AS c1, COUNT_IF(x < 0) AS c2 FROM tbl)
 ---
 
 ## 3 — Clean (silver)
-_Added when we reach this step._
+
+### §3.1 Rename and cast in one select
+A plain `cast` **fails** on a bad value (ANSI mode on serverless): use it in silver, where a broken contract must stop the pipeline. `try_cast` (§2.11) is for profiling.
+| PySpark | Spark SQL |
+|---|---|
+| `F.col("Amount").cast("int").alias("amount")` | `CAST(Amount AS INT) AS amount` |
+| `F.col("Price").cast("decimal(10,2)").alias("price")` | `CAST(Price AS DECIMAL(10,2)) AS price` |
+| `F.col("Code").alias("code")` | `Code AS code` |
+
+`df.select(col1, col2, ...)` keeps only the columns listed, in that order.
+
+### §3.2 Clean text and parse dates
+| PySpark | Spark SQL |
+|---|---|
+| `F.trim("Name").alias("name")` | `trim(Name) AS name` |
+| `F.to_timestamp("Created", "yyyy-MM-dd HH:mm:ss").alias("created_at")` | `to_timestamp(Created, 'yyyy-MM-dd HH:mm:ss') AS created_at` |
+| `F.to_date("Day", "yyyy-MM-dd")` | `to_date(Day, 'yyyy-MM-dd')` |
+
+### §3.3 Flag columns (boolean)
+A condition is already a boolean: no `CASE WHEN` needed.
+| PySpark | Spark SQL |
+|---|---|
+| `df.withColumn("is_refund", F.col("order_id").like("R%"))` | `order_id LIKE 'R%' AS is_refund` |
+| `df.withColumn("is_valid_code", F.col("code").rlike("^[0-9]{4}$"))` | `code RLIKE '^[0-9]{4}$' AS is_valid_code` |
+
+### §3.4 Drop rows with several rules
+Write each rule as "what to **keep**" and join them with `AND`. To drop rows where two things are true together, negate the pair: `NOT (a AND b)`.
+| PySpark | Spark SQL |
+|---|---|
+| `df.filter(~F.col("id").like("X%"))` | `WHERE id NOT LIKE 'X%'` |
+| `df.filter((F.col("qty") != 0) & (F.col("price") > 0))` | `WHERE qty <> 0 AND price > 0` |
+| `df.filter(~((F.col("qty") < 0) & ~F.col("id").like("R%")))` | `WHERE NOT (qty < 0 AND id NOT LIKE 'R%')` |
+
+In PySpark use `&` `|` `~` (not `and` `or` `not`) and wrap each condition in parentheses.
+
+### §3.5 Switch between PySpark and SQL
+| From | To | Code |
+|---|---|---|
+| DataFrame | SQL | `df.createOrReplaceTempView("my_view")` then `%sql SELECT ... FROM my_view` |
+| SQL query | DataFrame | `CREATE OR REPLACE TEMP VIEW my_view AS SELECT ...` then `spark.table("my_view")` |
+
+### §3.6 Remove duplicates on chosen columns
+| PySpark | Spark SQL |
+|---|---|
+| `df.dropDuplicates(["a", "b", "c"])` | `SELECT DISTINCT a, b, c FROM tbl` (keeps only those columns) |
+
+`dropDuplicates(cols)` keeps one full row per combination of `cols`; the other columns come from that kept row.
+
+### §3.7 Write a table (idempotent)
+| PySpark | Spark SQL |
+|---|---|
+| `df.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable("cat.sch.tbl")` | `CREATE OR REPLACE TABLE cat.sch.tbl AS SELECT ...` |
+
+Overwrite replaces the table on every run, so a rerun never duplicates rows. Delta is the default format on Databricks.
+
+### §3.8 Table name from a widget in a `%sql` cell
+`:name` reads the widget; `IDENTIFIER()` turns a string into a table name.
+```sql
+SELECT COUNT(*) FROM IDENTIFIER(:catalog || '.my_schema.my_table')
+```
+
+### §3.9 Before/after counts
+| PySpark | Spark SQL |
+|---|---|
+| `spark.table(t).count()` | `SELECT COUNT(*) FROM t` |
+| `F.count_if(F.col("flag"))` / `F.count_if(~F.col("flag"))` | `COUNT_IF(flag)` / `COUNT_IF(NOT flag)` |
 
 ## 4 — Validate
 _Added when we reach this step._

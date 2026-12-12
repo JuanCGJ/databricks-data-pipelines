@@ -121,7 +121,7 @@ Branches: `p001/00-setup`, `p001/01-ingestion`, `p001/02-exploration`, `p001/03-
   - [x] Repo added as a Git folder in the workspace (`Home/databricks-data-pipelines`, branch `main`)
 - [x] P001.1 Ingest: download the source into the Volume (idempotent, parameters), convert the `.xlsx` to CSV once, load bronze with an explicit schema + `_ingested_at` and `_source_file` (541,909 rows)
 - [x] P001.2 Explore: profile bronze (Spark SQL + PySpark) and count 12 data issues in one findings table, each with its silver rule; business context (problem, Q1–Q3, dataset) added first
-- [ ] P001.3 Clean (silver)
+- [x] P001.3 Clean (silver): typed + trimmed columns (PySpark), filter rules and `is_cancelled` / `is_product` flags (Spark SQL), dedupe and overwrite `p001_silver.sales`, checks in PySpark + Spark SQL
 - [ ] P001.4 Validate (dbt tests)
 - [ ] P001.5 Model (gold, dbt)
 - [ ] P001.6 Orchestrate & document (job runs ingestion → cleaning → dbt build from `main`)
@@ -154,6 +154,11 @@ _Key numbers to be filled in at the end of the project._
 | Reading the `.xlsx` with pandas took ~40 s on every run (Excel is read on one machine). | Converted the `.xlsx` to `online_retail.csv` once inside the Volume (idempotent); Spark reads the CSV with the explicit schema in seconds. |
 | `_ingested_at` held the file path (`F.lit(csv_path)` instead of `F.current_timestamp()`); found while preparing P001.2. After the fix, the rerun failed with `DELTA_FAILED_TO_MERGE_FIELDS` (the table had the column as STRING, the new run wrote TIMESTAMP). | Used `F.current_timestamp()` and added `.option("overwriteSchema", "true")` to the bronze write: a full reload replaces the table schema too. |
 | The invoice-pattern check put cancellations under "other": the blank used `=` with `'C%'`, which compares the literal text. | Used `LIKE 'C%'`: `%` is a wildcard only with `LIKE`. |
+| `spark.table("bronze_table")` failed: table not found. | The quotes made it a literal name; pass the variable: `spark.table(bronze_table)`. |
+| The flag columns failed on `CASE` syntax. | A condition is already a boolean: `invoice_no LIKE 'C%' AS is_cancelled` (a full `CASE WHEN ... THEN TRUE ELSE FALSE END` also works). |
+| The `WHERE` used a column alias from the same `SELECT` (`is_cancelled`) and failed. | `WHERE` runs before the `SELECT` list, so aliases don't exist yet; repeat the condition. |
+| `invoice_no LIKE 'C%' = False` failed with a cast error. | Operator precedence: `'C%' = False` was evaluated first. Use `invoice_no NOT LIKE 'C%'`. |
+| Review: `trim` landed on `Quantity` instead of `Description`, so silver kept padded descriptions. | Moved `F.trim` to `Description` and reran `03_cleaning`. |
 
 ## Learning questions
 
