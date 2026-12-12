@@ -62,17 +62,18 @@ print(f"{bronze_table} → {silver_table}")
 
 df_typed = spark.table(bronze_table).select(
     F.col("InvoiceNo").alias("invoice_no"),
-    ____,
-    ____,
-    ____,
-    ____,
-    ____,
-    ____,
-    ____,
+    F.col("StockCode").alias("stock_code"),
+    F.col("Description").alias("description"),
+    F.trim(F.col("Quantity")).alias("quantity").cast("int"),
+    F.to_timestamp("InvoiceDate", "yyyy-MM-dd HH:mm:ss").alias("invoice_date"),
+    F.col("UnitPrice").alias("unit_price").cast("decimal(10,3)"),
+    F.col("CustomerID").alias("customer_id").cast("int"),
+    F.col("Country").alias("country"),
     F.col("_ingested_at"),  # keep lineage: when the row reached bronze
 )
 
-df_typed.createOrReplaceTempView("sales_typed")  # name for the SQL cell in section 3
+df_typed.createOrReplaceTempView("sales_typed")  
+# name for the SQL cell in section 3
 df_typed.printSchema()
 
 # COMMAND ----------
@@ -98,12 +99,13 @@ df_typed.printSchema()
 # MAGIC --        drop negative quantities that are NOT cancellations
 # MAGIC --        drop unit price zero
 # MAGIC -- Cheat sheet: §2.10 (LIKE / RLIKE patterns), §3.3 (flag columns), §3.4 (drop rows with several rules)
+# MAGIC
 # MAGIC CREATE OR REPLACE TEMP VIEW sales_filtered AS
 # MAGIC SELECT *,
-# MAGIC   ____ AS is_cancelled,
-# MAGIC   ____ AS is_product
+# MAGIC CASE WHEN invoice_no LIKE 'C%' THEN True ELSE False END AS is_cancelled,
+# MAGIC CASE WHEN stock_code RLIKE '^[0-9]{5}[A-Za-z]*$' THEN True ELSE False END AS is_product
 # MAGIC FROM sales_typed
-# MAGIC WHERE ____
+# MAGIC WHERE NOT (invoice_no LIKE 'A%' OR (invoice_no NOT LIKE 'C%' AND quantity < 0) OR unit_price <= 0)
 
 # COMMAND ----------
 
@@ -127,8 +129,8 @@ df_typed.printSchema()
 data_columns = ["invoice_no", "stock_code", "description", "quantity",
                 "invoice_date", "unit_price", "customer_id", "country"]
 
-df_silver = ____
-____
+df_silver = spark.table("sales_filtered").dropDuplicates(data_columns)
+df_silver.write.mode("overwrite").option("overwriteSchema","true").saveAsTable(silver_table)
 print(f"Written {silver_table}")
 
 # COMMAND ----------
@@ -145,8 +147,8 @@ print(f"Written {silver_table}")
 #   2. silver_rows: number of rows in silver_table
 # Cheat sheet: §3.9 (counts)
 
-bronze_rows = ____
-silver_rows = ____
+bronze_rows = spark.table(bronze_table).count()
+silver_rows = spark.table(silver_table).count()
 print(f"bronze {bronze_rows:,} → silver {silver_rows:,} ({bronze_rows - silver_rows:,} rows removed)")
 
 # COMMAND ----------
@@ -160,7 +162,11 @@ print(f"bronze {bronze_rows:,} → silver {silver_rows:,} ({bronze_rows - silver
 # MAGIC --   adjust_rows       rows whose invoice_no starts with A (must be 0)
 # MAGIC -- Cheat sheet: §2.9 (COUNT_IF), §3.8 (table name from the widget), §3.9 (counts)
 # MAGIC SELECT
-# MAGIC   ____
+# MAGIC   COUNT(*)                      AS total_rows,
+# MAGIC   COUNT_IF(is_cancelled)        AS cancelled_rows,
+# MAGIC   COUNT_IF(NOT is_product)      AS non_product_rows,
+# MAGIC   COUNT_IF(unit_price <= 0)     AS bad_price_rows,
+# MAGIC   COUNT_IF(invoice_no LIKE 'A%') AS adjust_rows
 # MAGIC FROM IDENTIFIER(:catalog || '.p001_silver.sales')
 
 # COMMAND ----------
