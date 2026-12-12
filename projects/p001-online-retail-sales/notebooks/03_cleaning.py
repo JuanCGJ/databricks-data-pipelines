@@ -63,8 +63,8 @@ print(f"{bronze_table} → {silver_table}")
 df_typed = spark.table(bronze_table).select(
     F.col("InvoiceNo").alias("invoice_no"),
     F.col("StockCode").alias("stock_code"),
-    F.col("Description").alias("description"),
-    F.trim(F.col("Quantity")).alias("quantity").cast("int"),
+    F.trim("Description").alias("description"),
+    F.col("Quantity").cast("int").alias("quantity"),
     F.to_timestamp("InvoiceDate", "yyyy-MM-dd HH:mm:ss").alias("invoice_date"),
     F.col("UnitPrice").alias("unit_price").cast("decimal(10,3)"),
     F.col("CustomerID").alias("customer_id").cast("int"),
@@ -72,8 +72,7 @@ df_typed = spark.table(bronze_table).select(
     F.col("_ingested_at"),  # keep lineage: when the row reached bronze
 )
 
-df_typed.createOrReplaceTempView("sales_typed")  
-# name for the SQL cell in section 3
+df_typed.createOrReplaceTempView("sales_typed")  # name for the SQL cell in section 3
 df_typed.printSchema()
 
 # COMMAND ----------
