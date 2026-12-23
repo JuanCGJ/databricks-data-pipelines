@@ -1,0 +1,10 @@
+# ⚙ Main dbt config: this file is what makes the folder a dbt project
+name: p001_online_retail_sales
+version: "1.0.0"
+profile: p001                 # connection to use: the block called "p001" in profiles.yml
+
+model-paths: ["models"]       # sources (step 4) and gold models (step 5)
+test-paths: ["tests"]         # our own SQL tests (step 4)
+
+flags:
+  send_anonymous_usage_stats: false   # no telemetry

@@ -69,7 +69,11 @@ p001-online-retail-sales/
 │   ├── 03_cleaning        step 3 · PySpark + Spark SQL: build silver
 │   └── 99_showcase        final summary, committed with outputs
 ├── dbt/                   steps 4-5 · tests on silver + gold models
-│   └── profiles.yml       local connection (ignored by Git)
+│   ├── dbt_project.yml    dbt config
+│   ├── profiles.yml.example  connection template (copy to profiles.yml)
+│   ├── profiles.yml       local connection (ignored by Git)
+│   ├── models/            silver source + its generic tests, gold models (step 5)
+│   └── tests/             singular tests: one SQL query per rule
 ├── jobs/
 │   └── p001_pipeline.json step 6 · Lakeflow job exported as code
 ├── src/                   reusable Python functions (when needed)

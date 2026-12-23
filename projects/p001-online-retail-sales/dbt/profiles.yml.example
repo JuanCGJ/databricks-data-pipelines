@@ -1,0 +1,13 @@
+# ⚙ Template of the dbt connection. Copy it to profiles.yml (ignored by Git) and replace the two xxx.
+# Values: Databricks → SQL Warehouses → Serverless Starter Warehouse → Connection details
+p001:
+  target: dev                 # default target: the laptop
+  outputs:
+    dev:
+      type: databricks
+      host: xxx               # Server hostname, without https://
+      http_path: xxx          # HTTP path, starts with /sql/1.0/warehouses/
+      auth_type: oauth        # login in the browser: no token is written anywhere
+      catalog: pipelines
+      schema: p001_gold       # where dbt creates its tables (step 5)
+      threads: 4              # how many tests or models run at the same time
