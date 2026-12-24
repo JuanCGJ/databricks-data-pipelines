@@ -1,0 +1,46 @@
+# P001.4 Validate · 1 of 6 · Generic tests on silver
+# A "source" is a table that dbt reads but does not build. Silver is built by 03_cleaning.
+#
+# ✍ Replace the ____ with the tests of the other columns. invoice_no is the pattern (mind the spaces).
+#   1. stock_code, quantity, invoice_date, unit_price, country, is_cancelled, is_product:
+#      never null (one block per column)
+#   2. customer_id: check nulls too, but only WARN: 03_cleaning keeps those rows on purpose
+# Cheat sheet: §4.2 (generic tests), §4.3 (severity)
+
+sources:
+  - name: silver
+    database: "{{ target.database }}"   # catalog of the profile (pipelines)
+    schema: p001_silver
+    tables:
+      - name: sales
+        description: One row per invoice line, typed and cleaned by 03_cleaning.
+        columns:
+          - name: invoice_no
+            data_tests:
+              - not_null
+          - name: stock_code
+            data_tests:
+              - not_null
+          - name: quantity
+            data_tests:
+              - not_null
+          - name: invoice_date
+            data_tests:
+              - not_null
+          - name: unit_price
+            data_tests:
+              - not_null
+          - name: country
+            data_tests:
+              - not_null
+          - name: is_cancelled
+            data_tests:
+              - not_null
+          - name: is_product
+            data_tests:
+              - not_null
+          - name: customer_id
+            data_tests:
+              - not_null:
+                  config:
+                    severity: warn

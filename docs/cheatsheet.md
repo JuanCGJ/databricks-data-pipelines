@@ -1,6 +1,6 @@
 # Cheat sheet
 
-Quick reference while filling the `____` blanks in the notebooks. Organized by the 6-step flow; PySpark and Spark SQL side by side.
+Quick reference while filling the `____` blanks in the notebooks and dbt files. Organized by the 6-step flow; PySpark and Spark SQL side by side.
 
 Official docs: [PySpark API](https://spark.apache.org/docs/latest/api/python/reference/index.html) · [Spark SQL reference](https://docs.databricks.com/en/sql/language-manual/index.html) · [pandas API](https://pandas.pydata.org/docs/reference/index.html)
 
@@ -261,7 +261,82 @@ SELECT COUNT(*) FROM IDENTIFIER(:catalog || '.my_schema.my_table')
 | `F.count_if(F.col("flag"))` / `F.count_if(~F.col("flag"))` | `COUNT_IF(flag)` / `COUNT_IF(NOT flag)` |
 
 ## 4 — Validate
-_Added when we reach this step._
+
+dbt turns quality rules into queries that look for **bad rows**. 0 bad rows = the test passes.
+
+### §4.1 Name a table in dbt
+A source is declared once in a `.yml` file and used by name in every query. dbt replaces it with the full table name.
+| dbt | Becomes |
+|---|---|
+| `SELECT * FROM {{ source('raw', 'orders') }}` | `SELECT * FROM my_catalog.raw_schema.orders` |
+
+### §4.2 Generic tests (YAML)
+Ready-made rules, written under a column. YAML is strict: use spaces, never tabs, and line up each `- name` with the one above.
+```yaml
+columns:
+  - name: order_id
+    data_tests:
+      - not_null
+      - unique
+  - name: status
+    data_tests:
+      - accepted_values:
+          arguments:
+            values: ['open', 'closed']
+```
+| Test | Fails when | Same check in Spark SQL |
+|---|---|---|
+| `not_null` | the column has a NULL | `WHERE x IS NULL` |
+| `unique` | a value appears twice | `GROUP BY x HAVING COUNT(*) > 1` |
+| `accepted_values` | a value is not in the list | `WHERE x NOT IN (...)` |
+| `relationships` | a value does not exist in another table | `LEFT JOIN ... WHERE other.id IS NULL` |
+
+### §4.3 Severity: stop or only warn
+`error` (default) stops the pipeline. `warn` reports the rows and continues: use it for a known, accepted issue.
+```yaml
+  - name: phone
+    data_tests:
+      - not_null:
+          config:
+            severity: warn
+```
+`config` goes **inside** the test: `not_null:` ends with a colon and `config:` is indented under it. At the same level, dbt fails with "must have exactly one key".
+
+### §4.4 Singular tests (SQL file in `tests/`)
+One file = one query that returns the **bad** rows. No `;` at the end. In cleaning you write what to keep; here you write what is wrong, so negate the good rule or join the bad cases with `OR`.
+```sql
+SELECT *
+FROM {{ source('raw', 'orders') }}
+WHERE code NOT RLIKE '^X?[0-9]{4}$'          -- ? = the character before it is optional
+   OR (is_refund AND amount > 0)             -- parentheses around each combined rule
+   OR (NOT is_refund AND amount < 0)
+```
+
+### §4.5 Find duplicates
+`GROUP BY` puts NULLs in the same group, so rows with NULLs are compared too.
+| PySpark | Spark SQL |
+|---|---|
+| `df.groupBy("a", "b").count().filter(F.col("count") > 1)` | `SELECT a, b, COUNT(*) AS n FROM tbl GROUP BY a, b HAVING COUNT(*) > 1` |
+
+### §4.6 Test a total
+`HAVING` filters after the aggregation; without `GROUP BY` the whole table is one group. The query returns one row only when the total is wrong.
+```sql
+SELECT SUM(amount) AS total FROM tbl HAVING SUM(amount) < 1000
+```
+
+### §4.7 dbt commands
+Run them from the project's `dbt/` folder with the `.venv` active.
+| Command | What it does |
+|---|---|
+| `dbt debug` | checks the config files and the connection |
+| `dbt parse` | checks that the YAML and Jinja are valid, without running queries |
+| `dbt test` | runs all the tests |
+| `dbt test --select assert_orders_valid` | runs one test (the file name without `.sql`) |
+| `dbt build` | runs models and tests in order; a failed test skips what depends on it |
+
+Last line of a run: `PASS` rule met · `WARN` bad rows, accepted · `ERROR` rule broken or query failed · `SKIP` not run. The compiled SQL of each test is in `target/compiled/`: paste it in the SQL Editor to see the bad rows.
+
+Docs: [data tests](https://docs.getdbt.com/docs/build/data-tests) · [severity and other configs](https://docs.getdbt.com/reference/data-test-configs)
 
 ## 5 — Model (gold)
 _Added when we reach this step._

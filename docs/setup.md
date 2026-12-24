@@ -65,7 +65,13 @@ dbt --version                                     # shows dbt-core and the datab
 When a new package is needed: `pip install <package>`, then `pip freeze > requirements.txt` (or add the line by hand with the exact version) and commit it.
 
 - Python 3.14 shows a `pydantic` warning with dbt. If `dbt debug` fails later, recreate the venv with Python 3.13.
-- The dbt `profiles.yml` lives in each project's `dbt/` folder and is ignored by Git. It is created in the dbt step of each project, with a `dev` target (the laptop). Production dbt runs in the job.
+- The dbt `profiles.yml` lives in each project's `dbt/` folder and is ignored by Git. Create it from the template in the dbt step, then fill in `host` and `http_path` (Databricks → *SQL Warehouses* → *Serverless Starter Warehouse* → *Connection details*):
+  ```powershell
+  cd projects\p001-online-retail-sales\dbt
+  Copy-Item profiles.yml.example profiles.yml
+  dbt debug        # first time: opens the browser to log in (OAuth, no token in the file)
+  ```
+  The target is `dev` (the laptop). Production dbt runs in the job.
 - Docs: [dbt-databricks setup](https://docs.getdbt.com/docs/core/connect-data-platform/databricks-setup)
 
 ## 5. Databricks workspace
