@@ -160,6 +160,16 @@ Session-only name for a DataFrame or table; copies no data. Lets `%sql` cells us
 | `F.sum(F.col("x").isNull().cast("int"))` | `COUNT_IF(x IS NULL)` |
 | `F.count_if(F.col("Quantity") < 0)` | `COUNT_IF(Quantity < 0)` |
 
+`COUNT` always counts **rows**, never columns; what goes inside decides which rows. Example: `x` has the 4 values `5, 5, -1, NULL`.
+| PySpark | Spark SQL | Counts | Example |
+|---|---|---|---|
+| `F.count("*")` | `COUNT(*)` | all rows | 4 |
+| `F.count("x")` | `COUNT(x)` | rows where `x` is not NULL | 3 |
+| `F.countDistinct("x")` | `COUNT(DISTINCT x)` | different values, without NULL | 2 |
+| `F.count_if(F.col("x") < 0)` | `COUNT_IF(x < 0)` | rows where the condition is true | 1 |
+
+Trap: `COUNT(x < 0)` gives 3, not 1. `false` is not NULL, so it is counted too.
+
 ### §2.10 Text patterns
 `LIKE` uses `%` (any text) and `_` (one character); `RLIKE` uses a regular expression.
 | PySpark | Spark SQL | Matches |
@@ -168,6 +178,18 @@ Session-only name for a DataFrame or table; copies no data. Lets `%sql` cells us
 | `F.col("InvoiceNo").rlike("^[0-9]{6}$")` | `InvoiceNo RLIKE '^[0-9]{6}$'` | exactly 6 digits |
 | `F.col("StockCode").rlike("^[0-9]{5}[A-Za-z]*$")` | `StockCode RLIKE '^[0-9]{5}[A-Za-z]*$'` | 5 digits + optional letters |
 | `F.trim(c) != c` | `trim(c) <> c` | spaces at the start or the end |
+
+Regular expression symbols. `?`, `*`, `+` and `{n}` say how many times the item **just before** them repeats.
+| Symbol | Meaning | Example |
+|---|---|---|
+| `^` / `$` | start / end of the text | `^C` starts with C |
+| `[0-9]` / `[A-Za-z]` | one digit / one letter | `[0-9]` matches `7` |
+| `{6}` | exactly 6 times | `[0-9]{6}` matches `536365` |
+| `?` | 0 or 1 time (optional) | `^C?[0-9]{6}$` matches `536365` and `C536365` |
+| `*` | 0 or more times | `^[0-9]{5}[A-Za-z]*$` matches `85123`, `85123A` and `85123AB` |
+| `+` | 1 or more times | `^[0-9]{5}[A-Za-z]+$` matches `85123A`, not `85123` |
+
+Without `^` and `$`, `RLIKE` is true if any part of the text matches. In `LIKE`, `*` and `?` are normal characters: use `%` and `_`.
 
 ### §2.11 Safe conversion of text (profile before typing)
 `try_` functions return NULL instead of failing, so counting the NULLs shows how many values would break a type.
