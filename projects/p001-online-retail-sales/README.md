@@ -97,7 +97,7 @@ Everything needed to run this project from zero is in the repo. The dataset is n
 3. **Create and run the job:** `databricks jobs create --json @jobs/p001_pipeline.json`, then run `p001_pipeline`. It downloads the data, builds bronze and silver and runs `dbt build`, end to end. Nothing is uploaded by hand.
 4. **Showcase:** open `notebooks/99_showcase` for the summary.
 
-To develop or debug a single step, run its notebook interactively in the Git folder, or `dbt build` from PowerShell in `dbt/` (venv active, target `dev`).
+To develop or debug a single step, run its notebook interactively in the Git folder, or `dbt build` from PowerShell in `dbt/` (venv active, target `dev`). dbt needs a local `profiles.yml` first: copy `profiles.yml.example` and fill in the two values ([docs/setup.md](../../docs/setup.md), section 4).
 
 Steps 3 and 4 are completed as the project advances.
 
@@ -126,7 +126,7 @@ Branches: `p001/00-setup`, `p001/01-ingestion`, `p001/02-exploration`, `p001/03-
 - [x] P001.1 Ingest: download the source into the Volume (idempotent, parameters), convert the `.xlsx` to CSV once, load bronze with an explicit schema + `_ingested_at` and `_source_file` (541,909 rows)
 - [x] P001.2 Explore: profile bronze (Spark SQL + PySpark) and count 12 data issues in one findings table, each with its silver rule; business context (problem, Q1–Q3, dataset) added first
 - [x] P001.3 Clean (silver): typed + trimmed columns (PySpark), filter rules and `is_cancelled` / `is_product` flags (Spark SQL), dedupe and overwrite `p001_silver.sales`, checks in PySpark + Spark SQL
-- [ ] P001.4 Validate (dbt tests)
+- [x] P001.4 Validate: dbt project connected with browser login (OAuth), 14 tests on silver (9 not-null checks, 5 SQL rules): 13 pass, 1 warns (132,564 rows without `customer_id`, kept on purpose)
 - [ ] P001.5 Model (gold, dbt)
 - [ ] P001.6 Orchestrate & document (job runs ingestion → cleaning → dbt build from `main`)
 - [ ] Showcase notebook `99_showcase` run and committed with outputs
@@ -149,6 +149,9 @@ _Key numbers to be filled in at the end of the project._
 - Use `LIKE` for simple prefixes and `RLIKE` for exact formats (`^[0-9]{6}$`).
 - Count duplicates over the full row with `SELECT DISTINCT`, not `COUNT(DISTINCT a, b)`, which skips rows with NULLs.
 - Summarize all findings in one query (`stack`) and turn each one into a silver rule: drop, flag or fix.
+- Write a dbt test as a query that returns the bad rows: 0 rows means the rule holds.
+- Use `severity: warn` for a known, accepted issue and `error` for a rule that must stop the pipeline.
+- Test the row count too: every other test passes on an empty table.
 
 ## Issues & solutions
 
@@ -162,7 +165,9 @@ _Key numbers to be filled in at the end of the project._
 | The flag columns failed on `CASE` syntax. | A condition is already a boolean: `invoice_no LIKE 'C%' AS is_cancelled` (a full `CASE WHEN ... THEN TRUE ELSE FALSE END` also works). |
 | The `WHERE` used a column alias from the same `SELECT` (`is_cancelled`) and failed. | `WHERE` runs before the `SELECT` list, so aliases don't exist yet; repeat the condition. |
 | `invoice_no LIKE 'C%' = False` failed with a cast error. | Operator precedence: `'C%' = False` was evaluated first. Use `invoice_no NOT LIKE 'C%'`. |
-| Review: `trim` landed on `Quantity` instead of `Description`, so silver kept padded descriptions. | Moved `F.trim` to `Description` and reran `03_cleaning`. |
+| Review: `trim` landed on `Quantity` instead of `Description`, so silver kept padded descriptions. | Moved `F.trim` to `Description` and reran `03_cleaning`. A dbt test now checks it on every run. |
+| `dbt parse` failed: "test definition dictionary must have exactly one key". `config` was at the same level as `not_null` in the YAML. | Indented `config` two levels under `not_null:`, because it belongs to that test. |
+| `assert_sales_row_count` failed with `PARSE_SYNTAX_ERROR` near `.`: there was a comma after the last column, before `FROM`. | Removed the comma. The error points to the line after the real mistake. |
 
 ## Learning questions
 

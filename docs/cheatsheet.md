@@ -300,6 +300,7 @@ columns:
           config:
             severity: warn
 ```
+`config` goes **inside** the test: `not_null:` ends with a colon and `config:` is indented under it. At the same level, dbt fails with "must have exactly one key".
 
 ### §4.4 Singular tests (SQL file in `tests/`)
 One file = one query that returns the **bad** rows. No `;` at the end. In cleaning you write what to keep; here you write what is wrong, so negate the good rule or join the bad cases with `OR`.
