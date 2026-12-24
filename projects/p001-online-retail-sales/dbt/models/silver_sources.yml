@@ -18,4 +18,29 @@ sources:
           - name: invoice_no
             data_tests:
               - not_null
-          ____
+          - name: stock_code
+            data_tests:
+              - not_null
+          - name: quantity
+            data_tests:
+              - not_null
+          - name: invoice_date
+            data_tests:
+              - not_null
+          - name: unit_price
+            data_tests:
+              - not_null
+          - name: country
+            data_tests:
+              - not_null
+          - name: is_cancelled
+            data_tests:
+              - not_null
+          - name: is_product
+            data_tests:
+              - not_null
+          - name: customer_id
+            data_tests:
+              - not_null:
+                  config:
+                    severity: warn

@@ -5,4 +5,16 @@
 --   Show the 8 columns and how many copies there are, as copies.
 -- Cheat sheet: §4.1 (source), §4.5 (duplicates)
 
-____
+
+SELECT invoice_no, 
+        stock_code, 
+        description, 
+        quantity, 
+        invoice_date, 
+        unit_price, 
+        customer_id, 
+        country, 
+        COUNT(*) AS copies
+FROM {{ source('silver', 'sales') }}
+GROUP BY invoice_no, stock_code, description, quantity, invoice_date, unit_price, customer_id, country
+HAVING COUNT(*) > 1

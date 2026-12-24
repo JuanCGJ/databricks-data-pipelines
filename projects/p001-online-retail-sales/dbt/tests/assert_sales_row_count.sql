@@ -4,4 +4,6 @@
 --   Show the total as row_count.
 -- Cheat sheet: §4.1 (source), §4.6 (test a total)
 
-____
+SELECT count(*) as row_count
+FROM {{ source('silver', 'sales') }}
+HAVING count(*) < 500000

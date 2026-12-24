@@ -6,4 +6,4 @@
 
 SELECT *
 FROM {{ source('silver', 'sales') }}
-____
+WHERE invoice_no NOT RLIKE '^C?[0-9]{6}$'  

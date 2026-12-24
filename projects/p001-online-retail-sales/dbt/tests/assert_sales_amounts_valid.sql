@@ -6,4 +6,9 @@
 --     it is NOT a cancellation and its quantity is NOT positive
 -- Cheat sheet: §4.1 (source), §4.4 (singular tests, several rules)
 
-____
+SELECT * 
+FROM {{ source('silver', 'sales') }}
+WHERE unit_price <= 0
+    OR (is_cancelled AND quantity >= 0)
+    OR (NOT is_cancelled AND quantity <= 0)
+
